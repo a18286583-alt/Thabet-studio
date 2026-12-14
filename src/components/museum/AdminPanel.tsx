@@ -8,7 +8,6 @@ import type {
   SocialLinkItem,
 } from "@/lib/museum/content";
 import {
-  DEFAULT_PASSCODE,
   getAdminPasscode,
   mergePortfolioData,
   setAdminPasscode,
@@ -103,9 +102,6 @@ export function AdminPanel({ data, initialTab = "identity", onChange, onReset }:
             </p>
           )}
         </form>
-        <p className="mu-admin-hint">
-          Default passcode: <code>{DEFAULT_PASSCODE}</code> (changeable in Settings once unlocked).
-        </p>
       </div>
     );
   }
