@@ -1,0 +1,2818 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Fonts are loaded via <link> in src/routes/__root.tsx and bound here via --font-* tokens.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-display: var(--font-arabic-display);
+  --font-sans: var(--font-arabic-sans);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-wall: var(--wall);
+  --color-floor: var(--floor);
+  --color-field: var(--field);
+  --color-bronze: var(--copper);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+}
+
+/* ==========================================================================
+ * THABET ALSOHIPY — MIDNIGHT BRONZE · PURE FROSTED LIQUID GLASS UI
+ * Harmonious Midnight Bronze palette with ultra-sleek translucent frosted glass:
+ *   Midnight Black:     #17191B
+ *   Deep Charcoal:      #292A29
+ *   Dark Bronze:        #705D46
+ *   Muted Copper:       #A88B65
+ *   Warm Silver:        #C5BBAA
+ *   Primary Text:       #E8E3DB
+ * ========================================================================== */
+:root,
+.dark {
+  --midnight: #17191b;
+  --charcoal: #292a29;
+  --bg-soft: #202120;
+  --surface: #252624;
+  --bronze-dark: #705d46;
+  --copper: #a88b65;
+  --copper-hover: #bba07b;
+  --silver-warm: #c5bbaa;
+
+  --liquid-cyan: #a88b65;
+  --liquid-magenta: #c5bbaa;
+  --prism-line: linear-gradient(90deg, rgba(168, 139, 101, 0.75) 0%, #c5bbaa 50%, #a88b65 100%);
+  --prism-glow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  --prism-glow-hover: 0 14px 36px rgba(0, 0, 0, 0.44);
+
+  --ink: #e8e3db;
+  --ink-strong: #f5f2ec;
+  --ink-soft: rgba(232, 227, 219, 0.82);
+  --ink-muted: rgba(197, 187, 170, 0.72);
+
+  --paper: #17191b;
+  --wall: #202120;
+  --floor: #17191b;
+  --field: rgba(255, 255, 255, 0.06);
+  --bronze: #a88b65;
+  --line: rgba(232, 227, 219, 0.14);
+  --line-soft: rgba(232, 227, 219, 0.09);
+  --line-bronze: rgba(197, 187, 170, 0.24);
+  --line-bronze-hover: rgba(168, 139, 101, 0.56);
+
+  /* Pure Warm Beige-Tinted Frosted Glass Tokens (Higher Blur + Specular Rim) */
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(226, 211, 189, 0.16) 0%,
+    rgba(44, 39, 33, 0.44) 52%,
+    rgba(30, 27, 23, 0.52) 100%
+  );
+  --glass-bg-scrolled: linear-gradient(
+    145deg,
+    rgba(226, 211, 189, 0.19) 0%,
+    rgba(36, 32, 28, 0.62) 55%,
+    rgba(26, 24, 21, 0.72) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    148deg,
+    rgba(226, 211, 189, 0.14) 0%,
+    rgba(46, 41, 35, 0.48) 55%,
+    rgba(31, 28, 24, 0.56) 100%
+  );
+  --glass-card-hover: linear-gradient(
+    148deg,
+    rgba(235, 222, 202, 0.2) 0%,
+    rgba(56, 50, 42, 0.58) 55%,
+    rgba(38, 34, 29, 0.66) 100%
+  );
+  --glass-drawer-bg: rgba(30, 27, 24, 0.68);
+  --glass-drawer-fade: rgba(30, 27, 24, 0.84);
+  --glass-border: rgba(232, 219, 198, 0.24);
+  --glass-border-hover: rgba(214, 193, 162, 0.52);
+  --glass-highlight:
+    inset 0 1px 0 rgba(247, 238, 224, 0.3),
+    inset 0 -1px 0 rgba(214, 193, 162, 0.08),
+    inset 1px 0 0 rgba(247, 238, 224, 0.1);
+  --glass-shadow: 0 16px 42px rgba(0, 0, 0, 0.36);
+  --glass-shadow-hover: 0 22px 52px rgba(0, 0, 0, 0.46);
+  --scrim-bg: rgba(14, 13, 11, 0.48);
+
+  /* High-Contrast Primary Buttons: Luminous Warm Beige-Gold + Deep Espresso Black Text */
+  --btn-bg: linear-gradient(180deg, #dfc9a8 0%, #c2a275 100%);
+  --btn-bg-solid: #cfa97c;
+  --btn-fg: #141516;
+  --btn-border: rgba(255, 248, 238, 0.58);
+  --btn-hover-bg: linear-gradient(180deg, #ead7ba 0%, #cfa97c 100%);
+  --btn-hover-border: rgba(255, 250, 242, 0.82);
+  --btn-hover-fg: #101112;
+
+  /* High-Contrast Secondary Buttons: Deep Frosted Charcoal + Crisp Warm Beige Rim */
+  --sec-bg: linear-gradient(145deg, rgba(24, 22, 20, 0.72) 0%, rgba(36, 32, 28, 0.64) 100%);
+  --sec-hover-bg: linear-gradient(
+    145deg,
+    rgba(46, 40, 34, 0.86) 0%,
+    rgba(168, 139, 101, 0.32) 100%
+  );
+  --sec-border: rgba(222, 204, 178, 0.44);
+  --sec-fg: #faf6ee;
+
+  --plate-bg: linear-gradient(150deg, rgba(46, 41, 35, 0.76) 0%, rgba(25, 23, 20, 0.88) 100%);
+
+  --font-outfit: "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --font-arabic-display: "IBM Plex Sans Arabic", "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --font-arabic-sans: "IBM Plex Sans Arabic", "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --radius: 1.25rem;
+
+  /* Tailwind semantic tokens */
+  --background: #17191b;
+  --foreground: #e8e3db;
+  --card: #252624;
+  --card-foreground: #e8e3db;
+  --popover: #252624;
+  --popover-foreground: #e8e3db;
+  --primary: #cfa97c;
+  --primary-foreground: #141516;
+  --secondary: #292a29;
+  --secondary-foreground: #f5f2ec;
+  --muted: #202120;
+  --muted-foreground: #c5bbaa;
+  --accent: #705d46;
+  --accent-foreground: #e8e3db;
+  --destructive: #a94442;
+  --destructive-foreground: #e8e3db;
+  --border: rgba(232, 219, 198, 0.2);
+  --input: rgba(232, 219, 198, 0.24);
+  --ring: #cfa97c;
+}
+
+/* ==========================================================================
+ * Optional Architectural Stone Light Variant (Warm Beige Frosted Glass)
+ * ========================================================================== */
+.light-mode {
+  --midnight: #17191b;
+  --charcoal: #292a29;
+  --bg-soft: #eae2d6;
+  --surface: #f4eee4;
+  --bronze-dark: #5e4b36;
+  --copper: #7d6140;
+  --copper-hover: #5e4b36;
+  --silver-warm: #585147;
+
+  --liquid-cyan: #7d6140;
+  --liquid-magenta: #5e4b36;
+  --prism-line: linear-gradient(90deg, #7d6140 0%, #a88b65 100%);
+  --prism-glow: 0 10px 26px rgba(23, 21, 18, 0.16);
+  --prism-glow-hover: 0 14px 34px rgba(23, 21, 18, 0.24);
+
+  --ink: #171513;
+  --ink-strong: #12100e;
+  --ink-soft: #38332c;
+  --ink-muted: #625a4e;
+
+  --paper: #f2ebe0;
+  --wall: #eae2d6;
+  --floor: #e2d8c9;
+  --field: rgba(255, 251, 245, 0.68);
+  --bronze: #7d6140;
+  --line: rgba(41, 36, 30, 0.15);
+  --line-soft: rgba(41, 36, 30, 0.09);
+  --line-bronze: rgba(112, 93, 70, 0.34);
+  --line-bronze-hover: rgba(94, 75, 54, 0.62);
+
+  --glass-bg: linear-gradient(
+    145deg,
+    rgba(250, 243, 233, 0.66) 0%,
+    rgba(238, 228, 212, 0.52) 55%,
+    rgba(230, 218, 200, 0.56) 100%
+  );
+  --glass-bg-scrolled: linear-gradient(
+    145deg,
+    rgba(252, 246, 238, 0.8) 0%,
+    rgba(239, 230, 216, 0.72) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    148deg,
+    rgba(252, 246, 237, 0.72) 0%,
+    rgba(241, 232, 218, 0.56) 100%
+  );
+  --glass-card-hover: linear-gradient(
+    148deg,
+    rgba(255, 250, 243, 0.88) 0%,
+    rgba(244, 235, 221, 0.74) 100%
+  );
+  --glass-drawer-bg: rgba(242, 234, 222, 0.74);
+  --glass-drawer-fade: rgba(242, 234, 222, 0.88);
+  --glass-border: rgba(255, 250, 242, 0.82);
+  --glass-border-hover: rgba(112, 93, 70, 0.48);
+  --glass-highlight:
+    inset 0 1px 0 rgba(255, 252, 247, 0.94),
+    inset 0 -1px 0 rgba(112, 93, 70, 0.14),
+    inset 1px 0 0 rgba(255, 252, 247, 0.68);
+  --glass-shadow: 0 14px 36px rgba(23, 21, 18, 0.1);
+  --glass-shadow-hover: 0 18px 44px rgba(23, 21, 18, 0.15);
+  --scrim-bg: rgba(23, 21, 18, 0.26);
+
+  /* High-Contrast Primary Buttons in Light Mode: Deep Espresso Bronze + Crisp Cream Text */
+  --btn-bg: linear-gradient(180deg, #3a3229 0%, #241f1a 100%);
+  --btn-bg-solid: #2b251f;
+  --btn-fg: #faf5ec;
+  --btn-border: rgba(245, 236, 222, 0.28);
+  --btn-hover-bg: linear-gradient(180deg, #4d4135 0%, #322a22 100%);
+  --btn-hover-border: rgba(245, 236, 222, 0.48);
+  --btn-hover-fg: #ffffff;
+
+  /* High-Contrast Secondary Buttons in Light Mode */
+  --sec-bg: linear-gradient(145deg, rgba(255, 250, 243, 0.86) 0%, rgba(244, 236, 224, 0.72) 100%);
+  --sec-hover-bg: linear-gradient(
+    145deg,
+    rgba(255, 252, 248, 0.96) 0%,
+    rgba(222, 206, 184, 0.56) 100%
+  );
+  --sec-border: rgba(92, 74, 54, 0.44);
+  --sec-fg: #171513;
+
+  --plate-bg: linear-gradient(150deg, #f4ece0 0%, #e1d5c3 100%);
+
+  --background: #f2ebe0;
+  --foreground: #171513;
+  --card: #f8f3ea;
+  --card-foreground: #171513;
+  --popover: #f8f3ea;
+  --popover-foreground: #171513;
+  --primary: #2b251f;
+  --primary-foreground: #faf5ec;
+  --secondary: #e6dccd;
+  --secondary-foreground: #171513;
+  --muted: #eae2d6;
+  --muted-foreground: #585147;
+  --accent: #705d46;
+  --accent-foreground: #faf5ec;
+  --border: rgba(41, 36, 30, 0.16);
+  --input: rgba(41, 36, 30, 0.18);
+  --ring: #7d6140;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background-color: var(--floor);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Warm Beige Frosted Liquid Glass Surfaces (GPU-Tuned Blur + Specular Rim)
+ * ------------------------------------------------------------------ */
+.mu-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(135%) brightness(1.02);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) brightness(1.02);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+}
+
+.mu-glass-card {
+  position: relative;
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(16px) saturate(130%) brightness(1.02);
+  -webkit-backdrop-filter: blur(16px) saturate(130%) brightness(1.02);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  border-radius: 22px;
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.32s ease;
+}
+
+.mu-glass-card:hover {
+  background: var(--glass-card-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
+}
+
+.mu-glass-drawer {
+  background: var(--glass-drawer-bg);
+  backdrop-filter: blur(22px) saturate(138%) brightness(1.02);
+  -webkit-backdrop-filter: blur(22px) saturate(138%) brightness(1.02);
+  box-shadow:
+    -18px 0 56px rgba(0, 0, 0, 0.44),
+    inset 1px 0 0 rgba(247, 238, 224, 0.2);
+}
+
+[dir="rtl"] .mu-glass-drawer {
+  box-shadow:
+    18px 0 56px rgba(0, 0, 0, 0.44),
+    inset -1px 0 0 rgba(247, 238, 224, 0.2);
+}
+
+.light-mode .mu-glass-drawer {
+  box-shadow:
+    -16px 0 48px rgba(23, 21, 18, 0.14),
+    inset 1px 0 0 rgba(255, 252, 247, 0.88);
+}
+
+.light-mode[dir="rtl"] .mu-glass-drawer {
+  box-shadow:
+    16px 0 48px rgba(23, 21, 18, 0.14),
+    inset -1px 0 0 rgba(255, 252, 247, 0.88);
+}
+
+/* Full Ultra Frosted Liquid Glass strictly on verified real desktop computers */
+html[data-device-tier="desktop"] .mu-glass {
+  backdrop-filter: blur(26px) saturate(145%) brightness(1.03);
+  -webkit-backdrop-filter: blur(26px) saturate(145%) brightness(1.03);
+}
+
+html[data-device-tier="desktop"] .mu-glass-card {
+  backdrop-filter: blur(22px) saturate(140%) brightness(1.03);
+  -webkit-backdrop-filter: blur(22px) saturate(140%) brightness(1.03);
+}
+
+html[data-device-tier="desktop"] .mu-glass-drawer {
+  backdrop-filter: blur(32px) saturate(148%) brightness(1.03);
+  -webkit-backdrop-filter: blur(32px) saturate(148%) brightness(1.03);
+}
+
+/* Flagship Mobile Tier (Snapdragon 8 / Modern iPhone / 8GB+ Android): crisp medium frosted glass */
+html[data-device-tier="flagship"] .mu-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(226, 211, 189, 0.17) 0%,
+    rgba(42, 37, 31, 0.64) 55%,
+    rgba(28, 25, 21, 0.72) 100%
+  );
+  backdrop-filter: blur(12px) saturate(128%);
+  -webkit-backdrop-filter: blur(12px) saturate(128%);
+}
+
+html[data-device-tier="flagship"] .mu-glass-card {
+  background: linear-gradient(
+    148deg,
+    rgba(226, 211, 189, 0.14) 0%,
+    rgba(44, 39, 33, 0.68) 55%,
+    rgba(30, 27, 23, 0.76) 100%
+  );
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+}
+
+html[data-device-tier="flagship"] .mu-glass-drawer {
+  background: rgba(29, 26, 23, 0.82);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+
+html[data-device-tier="flagship"].light-mode .mu-glass,
+html[data-device-tier="flagship"] .light-mode .mu-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(250, 243, 233, 0.78) 0%,
+    rgba(236, 226, 210, 0.74) 100%
+  );
+}
+
+html[data-device-tier="flagship"].light-mode .mu-glass-card,
+html[data-device-tier="flagship"] .light-mode .mu-glass-card {
+  background: linear-gradient(
+    148deg,
+    rgba(252, 246, 237, 0.82) 0%,
+    rgba(239, 230, 216, 0.78) 100%
+  );
+}
+
+html[data-device-tier="flagship"].light-mode .mu-glass-drawer,
+html[data-device-tier="flagship"] .light-mode .mu-glass-drawer {
+  background: rgba(243, 235, 224, 0.86);
+}
+
+/* Lite Mobile Tier (Mid/Budget phones & Adaptive FPS downgrade): ultra-fast lightweight glass */
+html[data-device-tier="lite"] .mu-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(56, 49, 41, 0.82) 0%,
+    rgba(30, 27, 23, 0.88) 100%
+  );
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+}
+
+html[data-device-tier="lite"] .mu-glass-card {
+  background: linear-gradient(
+    148deg,
+    rgba(52, 46, 39, 0.84) 0%,
+    rgba(29, 26, 22, 0.9) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html[data-device-tier="lite"] .mu-glass-drawer {
+  background: rgba(28, 25, 22, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-device-tier="lite"].light-mode .mu-glass,
+html[data-device-tier="lite"] .light-mode .mu-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(248, 241, 230, 0.88) 0%,
+    rgba(235, 225, 209, 0.9) 100%
+  );
+}
+
+html[data-device-tier="lite"].light-mode .mu-glass-card,
+html[data-device-tier="lite"] .light-mode .mu-glass-card {
+  background: linear-gradient(
+    148deg,
+    rgba(250, 244, 235, 0.9) 0%,
+    rgba(238, 229, 214, 0.92) 100%
+  );
+}
+
+html[data-device-tier="lite"].light-mode .mu-glass-drawer,
+html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
+  background: rgba(244, 237, 226, 0.94);
+}
+
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+  .mu-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(56, 49, 41, 0.82) 0%,
+      rgba(30, 27, 23, 0.88) 100%
+    );
+    backdrop-filter: blur(6px) saturate(120%);
+    -webkit-backdrop-filter: blur(6px) saturate(120%);
+  }
+
+  .mu-glass-card {
+    background: linear-gradient(
+      148deg,
+      rgba(52, 46, 39, 0.84) 0%,
+      rgba(29, 26, 22, 0.9) 100%
+    );
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .mu-glass-drawer {
+    background: rgba(28, 25, 22, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .light-mode .mu-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(248, 241, 230, 0.88) 0%,
+      rgba(235, 225, 209, 0.9) 100%
+    );
+  }
+
+  .light-mode .mu-glass-card {
+    background: linear-gradient(
+      148deg,
+      rgba(250, 244, 235, 0.9) 0%,
+      rgba(238, 229, 214, 0.92) 100%
+    );
+  }
+
+  .light-mode .mu-glass-drawer {
+    background: rgba(244, 237, 226, 0.94);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * THABET ALSOHIPY — 3D Studio Stage, HUD & Bilingual Typography
+ * ------------------------------------------------------------------ */
+.mu-room {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  background: var(--floor);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.mu-room button,
+.mu-room a {
+  color: inherit;
+  font-family: inherit;
+}
+.mu-ui {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+[dir="rtl"] .mu-ui {
+  letter-spacing: 0;
+}
+.mu-num {
+  font-variant-numeric: tabular-nums;
+}
+.mu-brand-name,
+.mu-brand-heading {
+  font-family: var(--font-outfit);
+  letter-spacing: 0.09em;
+}
+.mu-kicker {
+  margin: 0;
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--copper);
+}
+[dir="rtl"] .mu-kicker {
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-size: 12px;
+}
+.mu-dir-arrow {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[dir="rtl"] .mu-dir-arrow {
+  transform: scaleX(-1);
+}
+
+.mu-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  background: var(--floor);
+}
+@media (hover: none) and (pointer: coarse) {
+  .mu-room .mu-stage {
+    position: fixed;
+    inset: 0;
+  }
+}
+.mu-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+/* ------------------------------------------------------------------
+ * Architectural Studio Entry Preloader — Orbital Monogram Curtain
+ * ------------------------------------------------------------------ */
+.mu-load {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: auto;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(168, 139, 101, 0.16) 0%, rgba(112, 93, 70, 0.05) 36%, transparent 66%),
+    linear-gradient(180deg, #151719 0%, #1c1e1f 52%, #141618 100%);
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 0.85s;
+  animation: mu-loadout 0.65s 7.5s forwards;
+}
+
+.light-mode .mu-load {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(168, 139, 101, 0.18) 0%, rgba(168, 139, 101, 0.05) 38%, transparent 68%),
+    linear-gradient(180deg, #f6f0e6 0%, #ede4d6 55%, #e6dbc9 100%);
+}
+
+.mu-loaded {
+  opacity: 0;
+  transform: scale(1.03);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mu-loaded * {
+  animation-play-state: paused !important;
+}
+
+.mu-load-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  max-width: 420px;
+  animation: mu-load-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mu-load-emblem {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  display: grid;
+  place-items: center;
+}
+
+.mu-load-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mu-load-ring-outer {
+  border: 1px solid rgba(197, 187, 170, 0.18);
+  border-top-color: rgba(212, 182, 132, 0.92);
+  border-right-color: rgba(168, 139, 101, 0.48);
+  animation: mu-orbit-cw 5.4s linear infinite;
+}
+
+.mu-load-ring-inner {
+  inset: 13px;
+  border: 1px solid rgba(197, 187, 170, 0.12);
+  border-bottom-color: rgba(226, 206, 174, 0.85);
+  border-left-color: rgba(168, 139, 101, 0.36);
+  animation: mu-orbit-ccw 3.8s linear infinite;
+}
+
+.light-mode .mu-load-ring-outer {
+  border-color: rgba(112, 93, 70, 0.16);
+  border-top-color: #7d6140;
+  border-right-color: rgba(125, 97, 64, 0.45);
+}
+
+.light-mode .mu-load-ring-inner {
+  border-color: rgba(112, 93, 70, 0.12);
+  border-bottom-color: #a88b65;
+  border-left-color: rgba(125, 97, 64, 0.32);
+}
+
+.mu-load-halo {
+  position: absolute;
+  inset: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 139, 101, 0.24) 0%, rgba(168, 139, 101, 0) 72%);
+  animation: mu-halo-breathe 2.6s ease-in-out infinite;
+}
+
+.mu-load-mark {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-strong);
+  animation: mu-mark-float 2.8s ease-in-out infinite;
+}
+
+.mu-load-mark svg {
+  width: 100%;
+  height: 100%;
+}
+
+.mu-load-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mu-load-brand {
+  margin: 0;
+  font-family: var(--font-outfit);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--ink-strong);
+}
+
+.mu-load-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--copper);
+}
+
+.mu-load-bar {
+  position: relative;
+  width: 184px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(197, 187, 170, 0.16);
+  overflow: hidden;
+}
+
+.light-mode .mu-load-bar {
+  background: rgba(112, 93, 70, 0.18);
+}
+
+.mu-load-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(168, 139, 101, 0.2) 0%, #d8be94 50%, rgba(168, 139, 101, 0.2) 100%);
+  transform-origin: left;
+  animation: mu-loadbar 1.75s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.mu-load-msg {
+  margin: 0;
+  min-height: 24px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  text-wrap: balance;
+  animation: mu-msg-fade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mu-load-tip {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  text-wrap: balance;
+}
+
+@keyframes mu-load-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mu-orbit-cw {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mu-orbit-ccw {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes mu-halo-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes mu-mark-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mu-msg-fade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mu-loadbar {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  51% {
+    transform-origin: right;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+}
+
+@keyframes mu-loadout {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-load-ring-outer,
+  .mu-load-ring-inner,
+  .mu-load-halo,
+  .mu-load-mark,
+  .mu-load-bar i {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Navigation & Header — Sleek Liquid Glass Floating Capsules
+ * ------------------------------------------------------------------ */
+.mu-top {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 18px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mu-top > * {
+  pointer-events: auto;
+}
+.mu-top .mu-glass {
+  border-color: var(--glass-border);
+}
+.mu-top-scrolled .mu-glass {
+  background: var(--glass-bg-scrolled);
+  border-color: var(--glass-border-hover);
+}
+.mu-raised {
+  z-index: 6;
+}
+
+.mu-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.25s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mu-monogram {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--ink-strong);
+  flex-shrink: 0;
+}
+.mu-brand-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-strong);
+}
+.mu-logo:hover {
+  border-color: var(--glass-border-hover);
+  box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
+  transform: translateY(-1px);
+}
+.mu-logo:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+
+.mu-nav {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  height: 46px;
+  border-radius: 999px;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.mu-nav-links {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.mu-nav-a {
+  position: relative;
+  padding: 10px 14px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--ink-soft);
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.mu-nav-links:hover .mu-nav-a:not(:hover) {
+  opacity: 0.62;
+}
+.mu-nav-a:hover,
+.mu-nav-a[aria-current] {
+  color: var(--ink-strong);
+  font-weight: 600;
+}
+.mu-nav-a:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: -2px;
+  border-radius: 999px;
+}
+.mu-nav-mark {
+  position: absolute;
+  left: 0;
+  bottom: 5px;
+  height: 2px;
+  width: 0;
+  border-radius: 999px;
+  background: var(--copper);
+  transform-origin: left;
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+}
+.mu-menu {
+  display: none;
+}
+
+.mu-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.mu-switch-bar {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 5px;
+  border-radius: 999px;
+}
+.mu-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 36px;
+  padding: 0 11px;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.mu-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink-strong);
+}
+.mu-icon-btn:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+}
+.mu-theme-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.mu-switch-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+}
+
+/* Primary Header Action Button: Bold Liquid Prism Capsule */
+.mu-cta-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow:
+    var(--prism-glow),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+.mu-cta-top:hover {
+  transform: translateY(-2px);
+  background: var(--btn-hover-bg);
+  border-color: var(--btn-hover-border);
+  color: var(--btn-hover-fg);
+  box-shadow:
+    var(--prism-glow-hover),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.mu-cta-top:active {
+  transform: scale(0.97);
+}
+.mu-cta-top:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+
+/* Secondary Link / Prismatic Underline Action */
+.mu-link {
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-weight: 500;
+  background-image: var(--prism-line);
+  background-repeat: no-repeat;
+  background-size: 0 2px;
+  background-position: 0 calc(100% - 4px);
+  transition: background-size 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+[dir="rtl"] .mu-link {
+  background-position: 100% calc(100% - 4px);
+}
+.mu-link:hover {
+  color: var(--ink-strong);
+  background-size: 100% 2px;
+}
+
+/* ------------------------------------------------------------------
+ * Floating Liquid Glass Side Directory Dock
+ * ------------------------------------------------------------------ */
+.mu-side-dock {
+  position: absolute;
+  top: 84px;
+  right: 24px;
+  z-index: 2;
+  width: 222px;
+  padding: 16px 12px 14px;
+  border-radius: 26px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: mu-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+[dir="rtl"] .mu-side-dock {
+  right: auto;
+  left: 24px;
+}
+.mu-side-title {
+  margin: 0;
+  padding: 2px 10px 10px;
+  font-family: var(--font-outfit);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--copper);
+  border-bottom: 1px solid var(--line);
+}
+.mu-side-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mu-side-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mu-side-item:hover {
+  background: var(--sec-hover-bg);
+  border-color: var(--glass-border-hover);
+  color: var(--ink-strong);
+  transform: translateX(-2px);
+}
+[dir="rtl"] .mu-side-item:hover {
+  transform: translateX(2px);
+}
+.mu-side-item:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: -2px;
+}
+.mu-side-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(232, 227, 219, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  color: var(--copper);
+  flex-shrink: 0;
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+.mu-side-item:hover .mu-side-ico {
+  transform: scale(1.05);
+  background: rgba(168, 139, 101, 0.2);
+  border-color: rgba(168, 139, 101, 0.42);
+}
+.mu-side-ico svg {
+  width: 15px;
+  height: 15px;
+}
+.mu-side-foot {
+  width: 48px;
+  height: 3px;
+  margin: 4px auto 0;
+  border-radius: 999px;
+  background: var(--prism-line);
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------------
+ * Sleek Liquid Glass Welcome Panel
+ * ------------------------------------------------------------------ */
+.mu-intro {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 22px 24px 20px;
+  width: min(412px, calc(100% - 48px));
+  border-radius: 28px;
+  transition:
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.45s ease;
+}
+[dir="rtl"] .mu-intro {
+  left: auto;
+  right: 24px;
+}
+.mu-intro h1 {
+  margin: 8px 0 0;
+  text-wrap: balance;
+  font-size: clamp(23px, 2.3vw, 31px);
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--ink-strong);
+}
+.mu-intro > p:not(.mu-kicker):not(.mu-scroll-hint) {
+  margin: 8px 0 18px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.mu-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+/* Secondary action inside intro styled as frosted crystal liquid capsule */
+.mu-intro-actions .mu-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--sec-border);
+  background: var(--sec-bg);
+  color: var(--sec-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition:
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mu-intro-actions .mu-link:hover {
+  background: var(--sec-hover-bg);
+  border-color: var(--glass-border-hover);
+  color: var(--ink-strong);
+  transform: translateY(-1px);
+}
+.mu-scroll-hint {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+/* Active Exhibit Floating Liquid Glass Capsule */
+.mu-card {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 2;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 48px);
+  padding: 0;
+  border-radius: 999px;
+  transition:
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.35s ease,
+    border-color 0.25s ease;
+}
+.mu-card:hover {
+  border-color: var(--glass-border-hover);
+}
+[dir="rtl"] .mu-card {
+  left: auto;
+  right: 24px;
+}
+.mu-off {
+  transform: translateY(24px);
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.25s !important;
+  transition-delay: 0s !important;
+}
+.mu-card:not(.mu-off),
+.mu-intro:not(.mu-off) {
+  transition-delay: 0.16s;
+}
+.mu-swap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  animation: mu-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.mu-card-b {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 50px;
+  box-sizing: border-box;
+  padding: 0 22px;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.mu-card-idx {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--copper);
+}
+.mu-card-b strong {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--ink-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mu-card-cta {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.mu-card-b svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--copper);
+}
+.mu-card-b:hover .mu-dir-arrow {
+  transform: translateX(3px);
+}
+[dir="rtl"] .mu-card-b:hover .mu-dir-arrow {
+  transform: scaleX(-1) translateX(3px);
+}
+.mu-card-b:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: -3px;
+}
+
+/* Primary Buttons: Bold Liquid Prism Capsule */
+.mu-room .mu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  box-shadow:
+    var(--prism-glow),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+.mu-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.mu-btn:hover {
+  transform: translateY(-2px);
+  background: var(--btn-hover-bg);
+  border-color: var(--btn-hover-border);
+  color: var(--btn-hover-fg);
+  box-shadow:
+    var(--prism-glow-hover),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.mu-btn:active {
+  transform: scale(0.97);
+}
+.mu-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+.mu-btn:focus-visible,
+.mu-link:focus-visible,
+.mu-ticks button:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------
+ * Floating Miniature Liquid Glass Map & Secondary Controls
+ * ------------------------------------------------------------------ */
+.mu-dock-right {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+[dir="rtl"] .mu-dock-right {
+  right: auto;
+  left: 24px;
+  align-items: flex-start;
+}
+.mu-zen-toggle {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--sec-fg);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.22s ease,
+    background 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mu-zen-toggle:hover {
+  background: var(--sec-hover-bg);
+  border-color: var(--glass-border-hover);
+  color: var(--ink-strong);
+  transform: translateY(-1px);
+}
+
+.mu-plan {
+  position: relative;
+  width: min(222px, calc(100vw - 48px));
+  padding: 14px;
+  border-radius: 24px;
+  box-sizing: border-box;
+}
+.mu-plan svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--silver-warm);
+  opacity: 0.88;
+}
+.mu-plan-plinth {
+  stroke: var(--liquid-cyan);
+  opacity: 0.92;
+}
+.mu-plan-arrow {
+  fill: var(--liquid-magenta);
+}
+.mu-ticks {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 14px;
+  aspect-ratio: 27 / 20;
+}
+.mu-ticks button {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.mu-ticks i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--silver-warm);
+  opacity: 0.5;
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.mu-ticks button:hover i,
+.mu-ticks button[aria-current] i {
+  opacity: 1;
+  background: var(--copper);
+  box-shadow: 0 0 8px rgba(168, 139, 101, 0.55);
+  transform: scale(1.85);
+}
+.mu-walk {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.mu-walk button {
+  min-height: 32px;
+  padding: 4px 2px;
+}
+.mu-track {
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.mu-track div {
+  height: 100%;
+  background: var(--copper);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[dir="rtl"] .mu-track div {
+  transform-origin: right;
+}
+
+@keyframes mu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Drawer Layer & Monograph Sheets (RTL + LTR)
+ * ------------------------------------------------------------------ */
+.mu-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+.mu-fallback .mu-layer,
+.mu-fallback .mu-top {
+  position: fixed;
+}
+.mu-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--scrim-bg);
+  cursor: pointer;
+}
+.mu-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: max(50%, 520px);
+  max-width: 100%;
+  border-left: 1px solid var(--glass-border);
+  will-change: transform;
+}
+[dir="rtl"] .mu-drawer {
+  right: auto;
+  left: 0;
+  border-left: 0;
+  border-right: 1px solid var(--glass-border);
+}
+.mu-room .mu-tab {
+  position: absolute;
+  left: -24px;
+  top: 22px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-strong);
+  cursor: pointer;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease;
+}
+[dir="rtl"] .mu-room .mu-tab {
+  left: auto;
+  right: -24px;
+}
+.mu-tab svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mu-tab:hover {
+  transform: scale(1.08);
+  border-color: var(--glass-border-hover);
+  color: var(--copper);
+  box-shadow: var(--prism-glow), var(--glass-highlight);
+}
+.mu-tab:hover svg {
+  transform: rotate(90deg);
+}
+.mu-tab:active {
+  transform: scale(0.94);
+}
+.mu-tab:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+.mu-drawer:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 76px;
+  z-index: 2;
+  background: linear-gradient(to bottom, var(--glass-drawer-fade) 55%, transparent 100%);
+  pointer-events: none;
+}
+.mu-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  outline: none;
+}
+.mu-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+  min-height: 100%;
+  padding: 96px clamp(24px, 4.5vw, 64px) 64px;
+}
+.mu-page > * {
+  animation: mu-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mu-page > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.mu-page > :nth-child(3) {
+  animation-delay: 0.08s;
+}
+.mu-page > :nth-child(4) {
+  animation-delay: 0.12s;
+}
+.mu-page > :nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+.mu-page h2 {
+  margin: 0;
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.15;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.mu-page h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.mu-lead {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+.mu-big {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.42;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.mu-text {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.74;
+  color: var(--ink-soft);
+}
+.mu-text p {
+  margin: 0 0 1em;
+}
+.mu-text p:last-child {
+  margin: 0;
+}
+.mu-text-lg {
+  max-width: none;
+  font-size: 16px;
+  line-height: 1.76;
+}
+.mu-subblock {
+  display: grid;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* Resilient Architectural Plate Fallback */
+.mu-img-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  padding: 20px;
+  box-sizing: border-box;
+  background: var(--plate-bg);
+  border: 1px solid var(--line-bronze);
+  text-align: center;
+}
+.mu-img-plate-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-strong);
+}
+.mu-img-plate small {
+  font-size: 12px;
+  color: var(--copper);
+}
+
+/* ------------------------------------------------------------------
+ * Project Cards (Midnight Bronze Layered Surfaces)
+ * ------------------------------------------------------------------ */
+.mu-project-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+.mu-project-card {
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.mu-project-card:hover {
+  transform: translateY(-2px);
+}
+.mu-project-media {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--bg-soft);
+  overflow: hidden;
+  cursor: pointer;
+}
+.mu-project-media img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mu-project-card:hover .mu-project-media img {
+  transform: scale(1.03);
+}
+.mu-project-body {
+  padding: 18px 20px 20px;
+  display: grid;
+  gap: 10px;
+}
+.mu-project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--copper);
+}
+.mu-project-body h3 {
+  margin: 0;
+}
+.mu-project-body h3 button {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+  color: var(--ink-strong);
+  transition: color 0.2s ease;
+}
+.mu-project-body h3 button:hover {
+  color: var(--copper);
+}
+.mu-project-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.mu-project-tech {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+.mu-project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* ------------------------------------------------------------------
+ * Blog / Studio Journal Cards
+ * ------------------------------------------------------------------ */
+.mu-blog-list {
+  display: grid;
+  gap: 16px;
+}
+.mu-blog-card {
+  padding: 20px 22px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.mu-blog-card:hover {
+  transform: translateY(-2px);
+}
+
+/* ------------------------------------------------------------------
+ * Project Detail Monograph
+ * ------------------------------------------------------------------ */
+.mu-p-img {
+  display: block;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--bg-soft);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+}
+.mu-p-img img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.mu-p-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.mu-p-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.mu-p-story {
+  display: grid;
+  gap: 20px;
+}
+.mu-p-story section {
+  display: grid;
+  gap: 6px;
+}
+.mu-page .mu-p-story h3 {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--copper);
+}
+.mu-p-story p {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--ink-soft);
+}
+.mu-p-aside {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+}
+.mu-p-facts {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.mu-p-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.mu-p-facts dt {
+  flex: none;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+.mu-p-facts dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: end;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+.mu-tech-block {
+  display: grid;
+  gap: 6px;
+}
+.mu-page .mu-tech-block h3 {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--copper);
+}
+.mu-tech-line {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--ink-soft);
+}
+.mu-gal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.mu-gal > div {
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+}
+.mu-gal > div:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+.mu-gal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mu-p-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: auto;
+  padding: 24px 0 12px;
+  border-top: 1px solid var(--line);
+}
+.mu-p-nav button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mu-p-nav button:last-child {
+  text-align: end;
+  align-items: flex-end;
+}
+.mu-p-nav button:first-child:hover {
+  transform: translateX(-3px);
+}
+.mu-p-nav button:last-child:hover {
+  transform: translateX(3px);
+}
+[dir="rtl"] .mu-p-nav button:first-child:hover {
+  transform: translateX(3px);
+}
+[dir="rtl"] .mu-p-nav button:last-child:hover {
+  transform: translateX(-3px);
+}
+.mu-p-nav button:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 4px;
+}
+.mu-p-nav small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--copper);
+}
+.mu-p-nav span {
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 25px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
+@media (min-width: 1280px) {
+  .mu-p-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(200px, 1fr);
+    gap: clamp(28px, 3.2vw, 48px);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * About Me
+ * ------------------------------------------------------------------ */
+.mu-fig {
+  margin: 0;
+}
+.mu-fig img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 22px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.mu-portrait-fig img {
+  aspect-ratio: 4 / 4.2;
+  max-height: 430px;
+}
+.mu-fig figcaption {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.mu-philosophy {
+  margin: 6px 0;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+}
+.mu-philosophy p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.8vw, 24px);
+  line-height: 1.45;
+  color: var(--ink-strong);
+}
+.mu-philosophy footer {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--copper);
+}
+.mu-exp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.mu-exp-list li {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.mu-exp-period {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--copper);
+  padding-top: 2px;
+}
+.mu-exp-body {
+  display: grid;
+  gap: 3px;
+}
+.mu-exp-body strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.mu-exp-body small {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.mu-exp-body p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+.mu-achieve-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.mu-achieve-list li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+.mu-achieve-list span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--copper);
+}
+.mu-achieve-list p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+.mu-about-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+/* ------------------------------------------------------------------
+ * Skills & Services Layered Cards
+ * ------------------------------------------------------------------ */
+.mu-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.mu-skill-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+}
+.mu-skill-chapter:hover {
+  transform: translateY(-2px);
+}
+.mu-skill-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.mu-skill-index {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--copper);
+}
+.mu-skill-focus {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+.mu-skill-items {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.mu-skill-items li {
+  padding: 7px 0;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-strong);
+}
+
+/* ------------------------------------------------------------------
+ * Social Media Identity Glass Cards
+ * ------------------------------------------------------------------ */
+.mu-social-gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.mu-social-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  text-decoration: none;
+  text-align: start;
+  cursor: pointer;
+}
+.mu-social-row:hover {
+  transform: translateY(-1px);
+}
+.mu-social-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 227, 219, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--copper);
+}
+.mu-social-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mu-social-meta strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.mu-social-meta small {
+  font-size: 13px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mu-social-unconfigured .mu-social-meta small {
+  opacity: 0.72;
+}
+.mu-social-action {
+  display: inline-flex;
+  align-items: center;
+  color: var(--copper);
+}
+.mu-social-action svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ------------------------------------------------------------------
+ * Contact, Facts, Form & Architectural Footer
+ * ------------------------------------------------------------------ */
+.mu-facts {
+  margin: 0;
+  padding: 18px 20px;
+  display: grid;
+  gap: 10px;
+}
+.mu-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.mu-facts div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.mu-facts dt {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.mu-facts dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: end;
+  color: var(--ink-strong);
+}
+.mu-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+}
+.mu-form {
+  display: grid;
+  gap: 14px;
+}
+.mu-form label {
+  display: grid;
+  gap: 6px;
+}
+.mu-form label span {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.mu-form input,
+.mu-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--field);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: var(--ink-strong);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+.mu-form textarea {
+  min-height: 114px;
+  resize: vertical;
+}
+.mu-form input::placeholder,
+.mu-form textarea::placeholder {
+  color: var(--ink-muted);
+}
+.mu-form input:focus-visible,
+.mu-form textarea:focus-visible {
+  border-color: var(--copper);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(168, 139, 101, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.light-mode .mu-form input:focus-visible,
+.light-mode .mu-form textarea:focus-visible {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 0 3px rgba(140, 112, 76, 0.18), inset 0 1px 0 #ffffff;
+}
+.mu-form .mu-btn {
+  justify-self: start;
+}
+.mu-form .mu-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.mu-form-note {
+  margin: 0;
+  min-height: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--copper);
+}
+.mu-form-note:empty {
+  display: none;
+}
+
+.mu-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 16px;
+}
+.mu-footer-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mu-footer-id div {
+  display: grid;
+  gap: 2px;
+}
+.mu-footer-id strong {
+  font-family: var(--font-outfit);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: var(--ink-strong);
+}
+.mu-footer-id small {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.mu-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+/* ------------------------------------------------------------------
+ * Protected Studio Editor (Admin Panel)
+ * ------------------------------------------------------------------ */
+.mu-admin-gate,
+.mu-admin {
+  display: grid;
+  gap: 20px;
+}
+.mu-admin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+.mu-admin-tabs,
+.mu-admin-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.mu-admin-tab {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--sec-bg);
+  border: 1px solid var(--sec-border);
+  color: var(--sec-fg);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.mu-admin-tab:hover {
+  border-color: var(--glass-border-hover);
+  color: var(--ink-strong);
+}
+.mu-admin-tab-on {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-border);
+  box-shadow: var(--prism-glow);
+  font-weight: 600;
+}
+.mu-admin-section {
+  display: grid;
+  gap: 18px;
+}
+.mu-admin-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.mu-admin-block {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.mu-admin-block h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.mu-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.mu-admin-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--line-bronze);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--copper);
+}
+.mu-admin-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.mu-admin-hint code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--copper);
+  font-size: 13px;
+}
+.mu-upload-label input[type="file"] {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.mu-import-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.mu-import-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------
+ * Mobile Directory Menu
+ * ------------------------------------------------------------------ */
+.mu-m {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mu-m > button {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink-strong);
+  transition: color 0.2s ease;
+}
+.mu-m > button:hover {
+  color: var(--copper);
+}
+.mu-m-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 20px;
+  padding-top: 16px;
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------------
+ * WebGL Fallback Architectural Grid
+ * ------------------------------------------------------------------ */
+.mu-fallback {
+  height: auto;
+  min-height: 100dvh;
+  overflow: auto;
+  padding: 112px clamp(20px, 4vw, 48px) 64px;
+  box-sizing: border-box;
+  background: var(--paper);
+}
+.mu-fallback h1 {
+  margin: 10px 0 14px;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink-strong);
+}
+.mu-fallback .mu-intro-actions {
+  margin-top: 20px;
+}
+.mu-fallback-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+}
+.mu-fallback-grid button {
+  padding: 14px;
+  cursor: pointer;
+  text-align: start;
+  display: grid;
+  gap: 10px;
+}
+.mu-fallback-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+.mu-fallback-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mu-fallback-grid strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+.mu-fallback-grid span {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+/* ------------------------------------------------------------------
+ * Responsive Tablet & Mobile Breakpoints (Zero Overflow, Touch >= 44px)
+ * ------------------------------------------------------------------ */
+@media (max-width: 1140px), (max-height: 670px) {
+  .mu-side-dock {
+    display: none;
+  }
+}
+
+@media (max-width: 1020px) {
+  .mu-nav-links {
+    display: none;
+  }
+  .mu-menu {
+    display: inline-block;
+  }
+}
+
+@media (max-width: 809px) {
+  .mu-top {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    gap: 8px;
+  }
+  .mu-logo {
+    height: 42px;
+    padding: 0 10px;
+    gap: 7px;
+  }
+  .mu-brand-name {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+  .mu-nav,
+  .mu-switch-bar,
+  .mu-cta-top {
+    height: 42px;
+  }
+  .mu-cta-top {
+    display: none;
+  }
+  .mu-intro,
+  [dir="rtl"] .mu-intro {
+    left: 12px;
+    right: 12px;
+    bottom: 66px;
+    width: auto;
+    padding: 16px;
+  }
+  .mu-intro h1 {
+    font-size: 21px;
+  }
+  .mu-scroll-hint {
+    display: none;
+  }
+  .mu-card,
+  [dir="rtl"] .mu-card {
+    left: 12px;
+    right: 12px;
+    bottom: 66px;
+    width: auto;
+    max-width: calc(100% - 24px);
+  }
+  .mu-card-b {
+    width: 100%;
+    min-height: 46px;
+  }
+  .mu-card-cta {
+    display: none;
+  }
+  .mu-dock-right,
+  [dir="rtl"] .mu-dock-right {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mu-plan {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    padding: 4px 16px;
+    border-radius: 999px;
+  }
+  .mu-plan svg,
+  .mu-ticks,
+  .mu-track {
+    display: none;
+  }
+  .mu-walk {
+    margin-top: 0;
+    gap: 14px;
+  }
+  .mu-walk button {
+    min-height: 40px;
+  }
+  .mu-zen-toggle {
+    height: 44px;
+  }
+  .mu-drawer,
+  [dir="rtl"] .mu-drawer {
+    width: 100%;
+    border: 0;
+  }
+  .mu-drawer:before {
+    height: 64px;
+  }
+  .mu-room .mu-tab {
+    display: none;
+  }
+  .mu-page {
+    padding: 80px 16px 56px;
+  }
+  .mu-exp-list li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .mu-admin-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 390px) {
+  .mu-brand-name {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .mu-icon-btn {
+    min-width: 34px;
+    padding: 0 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-load i,
+  .mu-liquid-orb {
+    animation: none;
+    opacity: 0.4;
+  }
+  .mu-loaded {
+    transition: none;
+  }
+  .mu-swap,
+  .mu-page > *,
+  .mu-side-dock {
+    animation: none;
+  }
+  .mu-btn,
+  .mu-intro,
+  .mu-card,
+  .mu-link,
+  .mu-cta-top,
+  .mu-tab,
+  .mu-glass-card {
+    transition: none;
+  }
+  .mu-off {
+    transform: none;
+  }
+}
