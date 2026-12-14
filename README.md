@@ -1,26 +1,44 @@
-# Maren Motion Studio
+# Studio Thabet Alsohipy — استوديو ثابت الصهيبي
 
-https://marenholt.framer.website/
+> **تم تصميم وتطوير هذا المشروع بالكامل بواسطة Studio Thabet Alsohipy.**  
+> **Designed & Engineered by Studio Thabet Alsohipy.**
 
-اريد من فضلك نفس هاذا الموقع بالضبط نفس التفاصيل ونفس الأداء والانميشن والتمرير والفكره 3d  واضف زر تنزيل في الموقع تنزيل أعلى الصفحه في الهيدر  ملفات المشروع نفسها كامل
+معرض تقني معماري ثلاثي الأبعاد تفاعلي (**Interactive 3D Creative Technology Studio**) يجمع بين هندسة الويب الحديثة، خامات PBR الواقعية (رخام Calacatta Oro، جدران حجرية هندسية، سقف معدني مستقبلي)، وواجهة زجاجية راقية ثنائية اللغة (العربية والإنجليزية) بوضعي الليل البرونزي والنهار الحجري.
 
-This project was built with [Lovable](https://lovable.dev).
+---
 
-## Build with Lovable
+## أبرز المزايا · Key Highlights
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f87a016f-5bd4-4473-b965-fe161fe8a320).
+- **تجربة معمارية ثلاثية الأبعاد (Three.js / WebGL):** قاعات عرض تفاعلية مع مسار كاميرا سلس، مجسّم فني لعلم اليمن بحركة قماش فيزيائية، وكشك تفاعلي للوصول السريع.
+- **نظام جودة ذكي ثلاثي المستويات:** تكيّف تلقائي بين أجهزة الكمبيوتر والهواتف الرائدة والأجهزة الاقتصادية مع ضبط تلقائي للأداء (Adaptive FPS).
+- **شاشة دخول سينمائية بالذهب المشتعل:** لوحة افتتاحية بتأثير ذوبان ذهبي وجسيمات برونزية متطايرة مصممة خصيصاً لهوية الاستوديو.
+- **ثنائي اللغة والسمات:** دعم كامل للغة العربية (RTL) والإنجليزية (LTR)، وتبديل فوري بين الوضع البرونزي الداكن والوضع الفاتح.
+- **لوحة تحكم مدمجة للمحتوى:** إدارة الهوية، الأعمال، المهارات، الخدمات، والروابط بسهولة مع حفظ محلي فوري.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+---
 
-## Development
+## التقنيات المستخدمة · Tech Stack
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- **Frontend:** React 19, TypeScript, TanStack Start & Router, Tailwind CSS v4
+- **3D & Motion:** Three.js (PBR Materials, Procedural Shaders, Custom Spline Camera), HTML5 Canvas 2D VFX
+- **Build & Deploy:** Vite 8, Nitro (`vercel` / `node-server`)
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+---
+
+## التشغيل المحلي · Local Development
+
+```bash
+npm install
 npm run dev
 ```
+
+## البناء للإنتاج · Production Build
+
+```bash
+npm run build
+npm start
+```
+
+---
+
+© **Studio Thabet Alsohipy** — Design · Develop · Innovate. All rights reserved.

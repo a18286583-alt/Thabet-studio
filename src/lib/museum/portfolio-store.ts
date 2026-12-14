@@ -18,6 +18,13 @@ export function mergePortfolioData(raw: unknown): PortfolioData {
       }
     : { ...defaultPortfolioData.identity };
 
+  if (
+    identity.portraitImage.startsWith("/assets/") &&
+    !identity.portraitImage.startsWith("/assets/studio/")
+  ) {
+    identity.portraitImage = defaultPortfolioData.identity.portraitImage;
+  }
+
   const about = isRecord(raw["about"])
     ? { ...defaultPortfolioData.about, ...(raw["about"] as Partial<PortfolioData["about"]>) }
     : { ...defaultPortfolioData.about };

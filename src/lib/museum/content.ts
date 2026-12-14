@@ -121,7 +121,7 @@ export const defaultPortfolioData: PortfolioData = {
     whatsapp: "+9677820446",
     availability: "Available for select commissions & collaborations",
     cvUrl: "",
-    portraitImage: "/assets/aistudio/Gemini_Generated_Image_1i6iyf1i6iyf1i6i_e1da2fc0.jpeg",
+    portraitImage: "/assets/studio/thabet-portrait.jpeg",
     closingStatement: "THABET ALSOHIPY — DESIGN · DEVELOP · INNOVATE",
   },
   halls: ["Digital Exhibition", "Sculpture & Intelligence", "Identity & Commissions"],

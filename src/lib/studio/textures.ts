@@ -344,7 +344,7 @@ export function createCalacattaOroFloorMaps(
   tier: QualityTier = "desktop",
 ): StudioPbrTextureSet {
   return createDerivedPbrTextureSet({
-    url: "/assets/aistudio/Calacatta-Oro-Marble_c4f7d4e1.jpg",
+    url: "/assets/studio/calacatta-oro-marble.jpg",
     maxAniso,
     wrapS: THREE.MirroredRepeatWrapping,
     wrapT: THREE.MirroredRepeatWrapping,
@@ -365,7 +365,7 @@ export function createGeometricStoneWallMaps(
   tier: QualityTier = "desktop",
 ): StudioPbrTextureSet {
   return createDerivedPbrTextureSet({
-    url: "/assets/aistudio/Geometric-Stone-Wall_0efbb461.jpg",
+    url: "/assets/studio/geometric-stone-wall.jpg",
     maxAniso,
     wrapS: THREE.MirroredRepeatWrapping,
     wrapT: THREE.RepeatWrapping,
@@ -385,7 +385,7 @@ export function createFuturisticCeilingMaps(
   tier: QualityTier = "desktop",
 ): StudioPbrTextureSet {
   return createDerivedPbrTextureSet({
-    url: "/assets/aistudio/Futuristic-Metallic-Ceiling_96252990.jpg",
+    url: "/assets/studio/futuristic-metallic-ceiling.jpg",
     maxAniso,
     wrapS: THREE.MirroredRepeatWrapping,
     wrapT: THREE.MirroredRepeatWrapping,
