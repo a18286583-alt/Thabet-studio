@@ -622,11 +622,10 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
     radial-gradient(circle at 50% 44%, rgba(168, 139, 101, 0.16) 0%, rgba(112, 93, 70, 0.05) 38%, transparent 68%),
     linear-gradient(180deg, #151719 0%, #1c1e1f 52%, #141618 100%);
   opacity: 1;
-  will-change: opacity;
   transition:
-    opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s 0.48s;
-  animation: mu-loadout 0.55s 6.8s forwards;
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.68s;
+  animation: mu-loadout 0.65s 8.8s forwards;
 }
 
 .mu-load-can-skip {
@@ -915,15 +914,15 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
 
 .mu-room-revealed .mu-top {
   transition:
-    opacity 0.45s 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.52s 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.55s 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .mu-room-revealed .mu-side-dock,
 .mu-room-revealed .mu-dock-right {
   transition:
-    opacity 0.45s 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.52s 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.55s 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s 0.48s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 640px) {
@@ -1454,7 +1453,7 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   transition-delay: 0.16s;
 }
 .mu-intro:not(.mu-off) {
-  transition-delay: 0.24s;
+  transition-delay: 0.34s;
 }
 .mu-swap {
   display: flex;

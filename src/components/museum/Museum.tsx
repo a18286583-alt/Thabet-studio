@@ -539,7 +539,7 @@ export function Museum() {
   }, [exhibits, hydrated, portfolio.halls, portfolio.identity]);
 
   useEffect(() => {
-    const safetyTimer = window.setTimeout(() => setLoaded(true), 6500);
+    const safetyTimer = window.setTimeout(() => setLoaded(true), 8500);
     return () => {
       window.clearTimeout(safetyTimer);
     };
@@ -551,11 +551,7 @@ export function Museum() {
     }
   }, [sceneReady, fuseDone, loaded]);
 
-  // Wake up the 3D render loop cleanly before or as the entry curtain lifts
-  const handlePreWarm = useCallback(() => {
-    apiRef.current?.setPaused?.(false);
-  }, []);
-
+  // Wake up the 3D render loop the exact moment the entry curtain begins lifting
   useEffect(() => {
     if (loaded) {
       apiRef.current?.setPaused?.(false);
@@ -568,7 +564,6 @@ export function Museum() {
 
   const dismissLoader = useCallback(() => {
     if (!sceneReady || loaded) return;
-    apiRef.current?.setPaused?.(false);
     setLoaded(true);
   }, [sceneReady, loaded]);
 
@@ -848,316 +843,307 @@ export function Museum() {
 
     let cancelled = false;
     let hashTimer = 0;
-    let bootRaf = 0;
     let cleanupListeners: (() => void) | null = null;
     let mountedApi: StudioApi | null = null;
 
-    // Yield one paint frame so the preloader plaque renders instantaneously (<30ms) before Three.js initializes
-    bootRaf = requestAnimationFrame(() => {
+    void import("@/lib/studio/engine").then(({ createStudioEngine }) => {
       if (cancelled) return;
-      void import("@/lib/studio/engine").then(({ createStudioEngine }) => {
-        if (cancelled) return;
 
-        const api = createStudioEngine(canvas, {
-          exhibits: initialExhibits,
-          ...scene,
-          rooms: initialData.halls,
-          closing: initialData.identity.closingStatement,
-          displayFont,
-          bodyFont,
-          initialTheme,
-          initialLang,
-          identity: {
-            name: initialData.identity.name,
-            studioLabel: initialData.identity.studioLabel,
-            brandStatement: initialData.identity.brandStatement,
-            headline: initialData.identity.headline,
-            monogram: initialData.identity.monogram,
-          },
-          onReady: () => {
-            setSceneReady(true);
-          },
-          onBrandAction: () => {
-            apiRef.current?.goTo(0);
-          },
-          onKioskSelect: (sheetId) => {
-            if (ALL_SHEETS.includes(sheetId)) {
-              actions.current.openSheet?.(sheetId as Sheet);
-            }
-          },
-          onActive: (index) => {
-            setActive(index);
-            if (index >= 0) setCurrent(index);
-          },
-          onMove: (progress, x, z, yaw) => {
-            if (trackRef.current) trackRef.current.style.transform = `scaleX(${progress})`;
-            const nextScrolled = progress > 0.025;
-            if (nextScrolled !== scrolledRef.current) {
-              scrolledRef.current = nextScrolled;
-              setScrolled(nextScrolled);
-            }
-            arrowRef.current?.setAttribute(
-              "transform",
-              `translate(${(12.5 - z).toFixed(2)} ${(x + 8.5).toFixed(2)}) rotate(${((yaw * 180) / Math.PI).toFixed(1)})`,
-            );
-          },
-        }) as StudioApi | null;
+      const api = createStudioEngine(canvas, {
+        exhibits: initialExhibits,
+        ...scene,
+        rooms: initialData.halls,
+        closing: initialData.identity.closingStatement,
+        displayFont,
+        bodyFont,
+        initialTheme,
+        initialLang,
+        identity: {
+          name: initialData.identity.name,
+          studioLabel: initialData.identity.studioLabel,
+          brandStatement: initialData.identity.brandStatement,
+          headline: initialData.identity.headline,
+          monogram: initialData.identity.monogram,
+        },
+        onReady: () => {
+          setSceneReady(true);
+        },
+        onBrandAction: () => {
+          apiRef.current?.goTo(0);
+        },
+        onKioskSelect: (sheetId) => {
+          if (ALL_SHEETS.includes(sheetId)) {
+            actions.current.openSheet?.(sheetId as Sheet);
+          }
+        },
+        onActive: (index) => {
+          setActive(index);
+          if (index >= 0) setCurrent(index);
+        },
+        onMove: (progress, x, z, yaw) => {
+          if (trackRef.current) trackRef.current.style.transform = `scaleX(${progress})`;
+          const nextScrolled = progress > 0.025;
+          if (nextScrolled !== scrolledRef.current) {
+            scrolledRef.current = nextScrolled;
+            setScrolled(nextScrolled);
+          }
+          arrowRef.current?.setAttribute(
+            "transform",
+            `translate(${(12.5 - z).toFixed(2)} ${(x + 8.5).toFixed(2)}) rotate(${((yaw * 180) / Math.PI).toFixed(1)})`,
+          );
+        },
+      }) as StudioApi | null;
 
-        if (!api) {
-          setFallback(true);
+      if (!api) {
+        setFallback(true);
+        return;
+      }
+      mountedApi = api;
+      apiRef.current = api;
+      setPlan(api.plan());
+      if (enterQueued.current) {
+        enterQueued.current = false;
+        api.goTo(0);
+      }
+      if (location.hash.startsWith("#work/")) {
+        const index = initialData.projects.findIndex((p) => p.slug === location.hash.slice(6));
+        if (index >= 0) {
+          hashTimer = window.setTimeout(() => actions.current.openWork?.(index, null, true), 320);
+        }
+      }
+
+      const busy = () => focusedRef.current >= 0 || !!sheetState.current;
+      // Silky, fluid architectural scroll pacing harmonized across mouse wheel & trackpad
+      const STEP = 0.0046;
+
+      let lastSize = 0;
+      let lastTime = 0;
+      let lastSign = 0;
+      let falling = 0;
+      let coasting = false;
+      const isCoasting = (delta: number) => {
+        const size = Math.abs(delta);
+        const now = performance.now();
+        const sign = Math.sign(delta);
+        if (now - lastTime > 140 || sign !== lastSign || size > lastSize * 1.1 + 1) {
+          falling = 0;
+          coasting = false;
+        } else if (size < lastSize && ++falling >= 6) coasting = true;
+        lastSize = size;
+        lastTime = now;
+        lastSign = sign;
+        return coasting;
+      };
+
+      const onWheel = (e: WheelEvent) => {
+        if (busy()) return;
+        e.preventDefault();
+        const normalized = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+        const rawStep = normalized * STEP * (isCoasting(e.deltaY) ? 0.36 : 1);
+        const calmStep = Math.max(-1.85, Math.min(1.85, rawStep));
+        api.nudge(calmStep);
+      };
+
+      let touchY = 0;
+      let touchX = 0;
+      let startY = 0;
+      let startX = 0;
+      let moved = 0;
+      let gesture = "";
+      let touchTime = 0;
+      let velocity = 0;
+
+      const onTouchStart = (e: TouchEvent) => {
+        const t0 = e.touches[0];
+        if (!t0) return;
+        touchY = startY = t0.clientY;
+        touchX = startX = t0.clientX;
+        moved = 0;
+        gesture = "";
+        velocity = 0;
+        touchTime = performance.now();
+        api.hold();
+      };
+
+      const onTouchMove = (e: TouchEvent) => {
+        if (busy()) return;
+        e.preventDefault();
+        if (e.touches.length > 1) {
+          gesture = "none";
           return;
         }
-        mountedApi = api;
-        apiRef.current = api;
-        setPlan(api.plan());
-        if (enterQueued.current) {
-          enterQueued.current = false;
-          api.goTo(0);
+        const t0 = e.touches[0];
+        if (!t0) return;
+        const now = performance.now();
+        moved += Math.abs(touchY - t0.clientY) + Math.abs(touchX - t0.clientX);
+        if (!gesture && Math.hypot(t0.clientX - startX, t0.clientY - startY) > 7) {
+          gesture =
+            Math.abs(t0.clientX - startX) > Math.abs(t0.clientY - startY) * 1.25 ? "look" : "walk";
         }
-        if (location.hash.startsWith("#work/")) {
-          const index = initialData.projects.findIndex((p) => p.slug === location.hash.slice(6));
-          if (index >= 0) {
-            hashTimer = window.setTimeout(() => actions.current.openWork?.(index, null, true), 320);
-          }
+        if (gesture === "walk") {
+          const step = (touchY - t0.clientY) * STEP * 2.1;
+          api.nudge(step, false, 1.15);
+          velocity = velocity * 0.65 + (step / Math.max(0.01, (now - touchTime) / 1000)) * 0.35;
+        } else if (gesture === "look") {
+          api.look((touchX - t0.clientX) * -0.003, 0);
         }
+        touchY = t0.clientY;
+        touchX = t0.clientX;
+        touchTime = now;
+      };
 
-        const busy = () => focusedRef.current >= 0 || !!sheetState.current;
-        // Silky, fluid architectural scroll pacing harmonized across mouse wheel & trackpad
-        const STEP = 0.0046;
+      const onTouchEnd = (e: TouchEvent) => {
+        if (e.touches.length) return;
+        const quick = performance.now() - touchTime < 90;
+        if (
+          e.type === "touchend" &&
+          gesture === "walk" &&
+          quick &&
+          Math.abs(velocity) > 1.2 &&
+          !busy()
+        ) {
+          api.fling(velocity * 0.38);
+        }
+        gesture = "";
+        velocity = 0;
+      };
 
-        let lastSize = 0;
-        let lastTime = 0;
-        let lastSign = 0;
-        let falling = 0;
-        let coasting = false;
-        const isCoasting = (delta: number) => {
-          const size = Math.abs(delta);
-          const now = performance.now();
-          const sign = Math.sign(delta);
-          if (now - lastTime > 140 || sign !== lastSign || size > lastSize * 1.1 + 1) {
-            falling = 0;
-            coasting = false;
-          } else if (size < lastSize && ++falling >= 6) coasting = true;
-          lastSize = size;
-          lastTime = now;
-          lastSign = sign;
-          return coasting;
-        };
+      const toView = (e: { clientX: number; clientY: number }): [number, number] => {
+        const rect = canvas.getBoundingClientRect();
+        return [
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          1 - ((e.clientY - rect.top) / rect.height) * 2,
+        ];
+      };
 
-        const onWheel = (e: WheelEvent) => {
-          if (busy()) return;
-          e.preventDefault();
-          const normalized = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-          const rawStep = normalized * STEP * (isCoasting(e.deltaY) ? 0.36 : 1);
-          const calmStep = Math.max(-1.85, Math.min(1.85, rawStep));
-          api.nudge(calmStep);
-        };
+      let dragging = false;
+      let dragged = 0;
+      let dragX = 0;
+      let dragY = 0;
 
-        let touchY = 0;
-        let touchX = 0;
-        let startY = 0;
-        let startX = 0;
-        let moved = 0;
-        let gesture = "";
-        let touchTime = 0;
-        let velocity = 0;
+      const onPointerDown = (e: PointerEvent) => {
+        if (e.pointerType !== "touch" && e.target === canvas) {
+          dragging = true;
+          dragged = 0;
+          dragX = e.clientX;
+          dragY = e.clientY;
+        }
+      };
 
-        const onTouchStart = (e: TouchEvent) => {
-          const t0 = e.touches[0];
-          if (!t0) return;
-          touchY = startY = t0.clientY;
-          touchX = startX = t0.clientX;
+      const onPointerUp = () => {
+        dragging = false;
+        canvas.style.cursor = "";
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        if (e.pointerType === "touch" || busy()) return;
+        const [x, y] = toView(e);
+        if (dragging) {
+          dragged += Math.abs(e.clientX - dragX) + Math.abs(e.clientY - dragY);
+          api.look((e.clientX - dragX) * -0.0024, (e.clientY - dragY) * 0.0014);
+          dragX = e.clientX;
+          dragY = e.clientY;
+          if (dragged > 5) canvas.style.cursor = "grabbing";
+        } else {
+          api.pointer(x, y);
+          const picked = api.pick(x, y);
+          canvas.style.cursor =
+            e.target === canvas && (picked >= 0 || picked <= -10) ? "pointer" : "grab";
+        }
+      };
+
+      const onClick = (e: MouseEvent) => {
+        if (e.target !== canvas || moved > 8 || dragged > 5) {
           moved = 0;
-          gesture = "";
-          velocity = 0;
-          touchTime = performance.now();
-          api.hold();
-        };
+          return;
+        }
+        const [x, y] = toView(e);
+        const hit = api.pick(x, y);
+        if (hit >= 0) actions.current.openExhibit?.(hit);
+        else api.walkTo(x, y);
+      };
 
-        const onTouchMove = (e: TouchEvent) => {
-          if (busy()) return;
+      const onKey = (e: KeyboardEvent) => {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+        if (sheetState.current && focusedRef.current < 0) {
+          if (e.key === "Escape") actions.current.close?.();
+          return;
+        }
+        if (focusedRef.current >= 0) {
+          if (e.key === "Escape") actions.current.close?.();
+          else if (!typing && e.key === "ArrowRight")
+            stepProject(langRef.current === "ar" ? -1 : 1);
+          else if (!typing && e.key === "ArrowLeft") stepProject(langRef.current === "ar" ? 1 : -1);
+          return;
+        }
+        if (typing) return;
+
+        const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const steps: Record<string, number> = {
+          ArrowDown: 1.1,
+          ArrowUp: -1.1,
+          s: -1.1,
+          w: 1.1,
+          PageDown: 4.5,
+          PageUp: -4.5,
+        };
+        const step = steps[key];
+        if (key === "h") {
+          setZenMode((prev) => !prev);
+        } else if (key === "ArrowLeft") {
           e.preventDefault();
-          if (e.touches.length > 1) {
-            gesture = "none";
-            return;
-          }
-          const t0 = e.touches[0];
-          if (!t0) return;
-          const now = performance.now();
-          moved += Math.abs(touchY - t0.clientY) + Math.abs(touchX - t0.clientX);
-          if (!gesture && Math.hypot(t0.clientX - startX, t0.clientY - startY) > 7) {
-            gesture =
-              Math.abs(t0.clientX - startX) > Math.abs(t0.clientY - startY) * 1.25
-                ? "look"
-                : "walk";
-          }
-          if (gesture === "walk") {
-            const step = (touchY - t0.clientY) * STEP * 2.1;
-            api.nudge(step, false, 1.15);
-            velocity = velocity * 0.65 + (step / Math.max(0.01, (now - touchTime) / 1000)) * 0.35;
-          } else if (gesture === "look") {
-            api.look((touchX - t0.clientX) * -0.003, 0);
-          }
-          touchY = t0.clientY;
-          touchX = t0.clientX;
-          touchTime = now;
-        };
+          api.stepWork(-1);
+        } else if (key === "ArrowRight") {
+          e.preventDefault();
+          api.stepWork(1);
+        } else if (key === "a") {
+          e.preventDefault();
+          api.look(0.12, 0);
+        } else if (key === "d") {
+          e.preventDefault();
+          api.look(-0.12, 0);
+        } else if (e.key === " " && tag !== "BUTTON" && tag !== "A") {
+          e.preventDefault();
+          api.nudge(e.shiftKey ? -3.2 : 3.2, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          api.goToStart();
+        } else if (e.key === "End") {
+          e.preventDefault();
+          api.goToEnd();
+        } else if (step) {
+          e.preventDefault();
+          api.nudge(step, Math.abs(step) > 2);
+        }
+      };
 
-        const onTouchEnd = (e: TouchEvent) => {
-          if (e.touches.length) return;
-          const quick = performance.now() - touchTime < 90;
-          if (
-            e.type === "touchend" &&
-            gesture === "walk" &&
-            quick &&
-            Math.abs(velocity) > 1.2 &&
-            !busy()
-          ) {
-            api.fling(velocity * 0.38);
-          }
-          gesture = "";
-          velocity = 0;
-        };
-
-        const toView = (e: { clientX: number; clientY: number }): [number, number] => {
-          const rect = canvas.getBoundingClientRect();
-          return [
-            ((e.clientX - rect.left) / rect.width) * 2 - 1,
-            1 - ((e.clientY - rect.top) / rect.height) * 2,
-          ];
-        };
-
-        let dragging = false;
-        let dragged = 0;
-        let dragX = 0;
-        let dragY = 0;
-
-        const onPointerDown = (e: PointerEvent) => {
-          if (e.pointerType !== "touch" && e.target === canvas) {
-            dragging = true;
-            dragged = 0;
-            dragX = e.clientX;
-            dragY = e.clientY;
-          }
-        };
-
-        const onPointerUp = () => {
-          dragging = false;
-          canvas.style.cursor = "";
-        };
-
-        const onPointerMove = (e: PointerEvent) => {
-          if (e.pointerType === "touch" || busy()) return;
-          const [x, y] = toView(e);
-          if (dragging) {
-            dragged += Math.abs(e.clientX - dragX) + Math.abs(e.clientY - dragY);
-            api.look((e.clientX - dragX) * -0.0024, (e.clientY - dragY) * 0.0014);
-            dragX = e.clientX;
-            dragY = e.clientY;
-            if (dragged > 5) canvas.style.cursor = "grabbing";
-          } else {
-            api.pointer(x, y);
-            const picked = api.pick(x, y);
-            canvas.style.cursor =
-              e.target === canvas && (picked >= 0 || picked <= -10) ? "pointer" : "grab";
-          }
-        };
-
-        const onClick = (e: MouseEvent) => {
-          if (e.target !== canvas || moved > 8 || dragged > 5) {
-            moved = 0;
-            return;
-          }
-          const [x, y] = toView(e);
-          const hit = api.pick(x, y);
-          if (hit >= 0) actions.current.openExhibit?.(hit);
-          else api.walkTo(x, y);
-        };
-
-        const onKey = (e: KeyboardEvent) => {
-          const tag = (e.target as HTMLElement | null)?.tagName;
-          const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-          if (sheetState.current && focusedRef.current < 0) {
-            if (e.key === "Escape") actions.current.close?.();
-            return;
-          }
-          if (focusedRef.current >= 0) {
-            if (e.key === "Escape") actions.current.close?.();
-            else if (!typing && e.key === "ArrowRight")
-              stepProject(langRef.current === "ar" ? -1 : 1);
-            else if (!typing && e.key === "ArrowLeft")
-              stepProject(langRef.current === "ar" ? 1 : -1);
-            return;
-          }
-          if (typing) return;
-
-          const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-          const steps: Record<string, number> = {
-            ArrowDown: 1.1,
-            ArrowUp: -1.1,
-            s: -1.1,
-            w: 1.1,
-            PageDown: 4.5,
-            PageUp: -4.5,
-          };
-          const step = steps[key];
-          if (key === "h") {
-            setZenMode((prev) => !prev);
-          } else if (key === "ArrowLeft") {
-            e.preventDefault();
-            api.stepWork(-1);
-          } else if (key === "ArrowRight") {
-            e.preventDefault();
-            api.stepWork(1);
-          } else if (key === "a") {
-            e.preventDefault();
-            api.look(0.12, 0);
-          } else if (key === "d") {
-            e.preventDefault();
-            api.look(-0.12, 0);
-          } else if (e.key === " " && tag !== "BUTTON" && tag !== "A") {
-            e.preventDefault();
-            api.nudge(e.shiftKey ? -3.2 : 3.2, true);
-          } else if (e.key === "Home") {
-            e.preventDefault();
-            api.goToStart();
-          } else if (e.key === "End") {
-            e.preventDefault();
-            api.goToEnd();
-          } else if (step) {
-            e.preventDefault();
-            api.nudge(step, Math.abs(step) > 2);
-          }
-        };
-
-        stage.addEventListener("wheel", onWheel, { passive: false });
-        stage.addEventListener("touchstart", onTouchStart, { passive: true });
-        stage.addEventListener("touchmove", onTouchMove, { passive: false });
-        stage.addEventListener("touchend", onTouchEnd, { passive: true });
-        stage.addEventListener("touchcancel", onTouchEnd, { passive: true });
-        stage.addEventListener("pointerdown", onPointerDown);
-        stage.addEventListener("pointermove", onPointerMove);
-        stage.addEventListener("click", onClick);
-        window.addEventListener("pointerup", onPointerUp);
-        window.addEventListener("keydown", onKey);
-        cleanupListeners = () => {
-          stage.removeEventListener("wheel", onWheel);
-          stage.removeEventListener("touchstart", onTouchStart);
-          stage.removeEventListener("touchmove", onTouchMove);
-          stage.removeEventListener("touchend", onTouchEnd);
-          stage.removeEventListener("touchcancel", onTouchEnd);
-          stage.removeEventListener("pointerdown", onPointerDown);
-          stage.removeEventListener("pointermove", onPointerMove);
-          stage.removeEventListener("click", onClick);
-          window.removeEventListener("pointerup", onPointerUp);
-          window.removeEventListener("keydown", onKey);
-        };
-      });
+      stage.addEventListener("wheel", onWheel, { passive: false });
+      stage.addEventListener("touchstart", onTouchStart, { passive: true });
+      stage.addEventListener("touchmove", onTouchMove, { passive: false });
+      stage.addEventListener("touchend", onTouchEnd, { passive: true });
+      stage.addEventListener("touchcancel", onTouchEnd, { passive: true });
+      stage.addEventListener("pointerdown", onPointerDown);
+      stage.addEventListener("pointermove", onPointerMove);
+      stage.addEventListener("click", onClick);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("keydown", onKey);
+      cleanupListeners = () => {
+        stage.removeEventListener("wheel", onWheel);
+        stage.removeEventListener("touchstart", onTouchStart);
+        stage.removeEventListener("touchmove", onTouchMove);
+        stage.removeEventListener("touchend", onTouchEnd);
+        stage.removeEventListener("touchcancel", onTouchEnd);
+        stage.removeEventListener("pointerdown", onPointerDown);
+        stage.removeEventListener("pointermove", onPointerMove);
+        stage.removeEventListener("click", onClick);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("keydown", onKey);
+      };
     });
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(bootRaf);
       clearTimeout(hashTimer);
       cleanupListeners?.();
       mountedApi?.destroy();
@@ -2055,7 +2041,6 @@ export function Museum() {
           monogram={<TaMonogram />}
           loaded={loaded}
           sceneReady={sceneReady}
-          onPreWarm={handlePreWarm}
           onFuseComplete={handleFuseComplete}
           onSkip={dismissLoader}
         />

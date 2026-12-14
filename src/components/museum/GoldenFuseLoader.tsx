@@ -10,7 +10,6 @@ interface GoldenFuseLoaderProps {
   monogram: ReactNode;
   loaded: boolean;
   sceneReady: boolean;
-  onPreWarm: () => void;
   onFuseComplete: () => void;
   onSkip: () => void;
 }
@@ -227,11 +226,8 @@ const PAD_X = 110;
 const PAD_TOP = 128;
 const PAD_BOTTOM = 90;
 
-// Snappy choreographed cadence:
-// - Reading beat runs in parallel with WebGL startup (min 0.95s from mount)
-// - Kinetic 1.75s molten-gold dissolve -> zero tedious waiting
-const MIN_MOUNT_READ_SEC = 0.95;
-const BURN_SEC = 1.75;
+const READ_BEAT_SEC = 0.85;
+const BURN_SEC = 2.55;
 
 export function GoldenFuseLoader({
   lang,
@@ -241,18 +237,13 @@ export function GoldenFuseLoader({
   monogram,
   loaded,
   sceneReady,
-  onPreWarm,
   onFuseComplete,
   onSkip,
 }: GoldenFuseLoaderProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const barFillRef = useRef<HTMLSpanElement>(null);
-  const mountTimeRef = useRef<number>(typeof performance !== "undefined" ? performance.now() : 0);
-  const preWarmedRef = useRef(false);
   const completedRef = useRef(false);
-  const onPreWarmRef = useRef(onPreWarm);
-  onPreWarmRef.current = onPreWarm;
   const onFuseCompleteRef = useRef(onFuseComplete);
   onFuseCompleteRef.current = onFuseComplete;
 
@@ -283,9 +274,9 @@ export function GoldenFuseLoader({
     if (!ctx) return;
 
     const isCompact = typeof window !== "undefined" && window.innerWidth < 640;
-    const maxEmbers = isCompact ? 64 : 102;
-    const maxFlakes = isCompact ? 42 : 72;
-    const maxHaze = isCompact ? 12 : 20;
+    const maxEmbers = isCompact ? 80 : 140;
+    const maxFlakes = isCompact ? 56 : 96;
+    const maxHaze = isCompact ? 18 : 28;
 
     // Pre-rendered offscreen sprite atlas (100% GPU-friendly blits)
     const hotCoreSprite = makeRadialSprite(32, [
@@ -328,9 +319,6 @@ export function GoldenFuseLoader({
     const hazes: HazeParticle[] = [];
 
     const startTime = performance.now();
-    // Subtract time already spent reading the quote while WebGL initialized so there is zero double-wait
-    const alreadyReadSec = Math.max(0, (startTime - mountTimeRef.current) / 1000);
-    const remainingReadSec = Math.max(0.18, MIN_MOUNT_READ_SEC - alreadyReadSec);
     let prevTime = startTime;
     let burnStateSet = false;
     const dir = isRtl ? 1 : -1;
@@ -366,31 +354,25 @@ export function GoldenFuseLoader({
       prevTime = now;
       const elapsed = (now - startTime) / 1000;
 
-      const burnT = Math.max(0, (elapsed - remainingReadSec) / BURN_SEC);
+      const burnT = Math.max(0, (elapsed - READ_BEAT_SEC) / BURN_SEC);
       if (burnT > 0.01 && !burnStateSet) {
         burnStateSet = true;
         setBurning(true);
       }
 
-      // Smooth S-curve acceleration at ignition -> brisk gliding sweep
+      // Smooth S-curve acceleration at ignition -> silky gliding sweep
       const easedBurn =
-        burnT <= 0 ? 0 : burnT < 0.14 ? (burnT * burnT) / 0.14 : Math.min(1.16, burnT);
+        burnT <= 0 ? 0 : burnT < 0.16 ? (burnT * burnT) / 0.16 : Math.min(1.22, burnT);
 
-      // Wake up Three.js to full 60fps right as the dissolve finishes (~220ms before curtain lifts)
-      if (easedBurn >= 0.86 && !preWarmedRef.current) {
-        preWarmedRef.current = true;
-        onPreWarmRef.current();
-      }
-
-      const ignitionGlow = Math.min(1, Math.max(0, elapsed / Math.max(0.18, remainingReadSec)));
-      const crackBandW = Math.min(76, cw * 0.17);
+      const ignitionGlow = Math.min(1, Math.max(0, (elapsed - 0.28) / 0.58));
+      const crackBandW = Math.min(78, cw * 0.175);
       const jagAmp = Math.min(10.5, cw * 0.019);
-      const travelDist = cw + crackBandW * 1.15;
+      const travelDist = cw + crackBandW * 1.18;
       const frontLocalX = isRtl ? easedBurn * travelDist : cw - easedBurn * travelDist;
       const backLocalX = frontLocalX - dir * crackBandW;
 
       if (barFillRef.current) {
-        const barPct = Math.min(1, 0.25 + (elapsed / (remainingReadSec + BURN_SEC)) * 0.75);
+        const barPct = Math.min(1, 0.2 + (elapsed / (READ_BEAT_SEC + BURN_SEC)) * 0.8);
         barFillRef.current.style.transform = `scaleX(${barPct.toFixed(3)})`;
       }
 
@@ -412,18 +394,12 @@ export function GoldenFuseLoader({
         cardEl.style.opacity = "1";
       }
 
-      // 2. Spawn layered VFX particles (stop spawning on exit tail so handoff to 3D is spotless)
-      const allowSpawn = easedBurn < 0.96;
-      const frontActive = allowSpawn && frontLocalX >= -10 && frontLocalX <= cw + 10;
-      const backActive = allowSpawn && backLocalX >= -10 && backLocalX <= cw + 10;
+      // 2. Spawn layered professional VFX particles
+      const frontActive = frontLocalX >= -10 && frontLocalX <= cw + 10;
+      const backActive = backLocalX >= -10 && backLocalX <= cw + 10;
 
       // Soft curling golden thermal haze
-      if (
-        allowSpawn &&
-        (frontActive || ignitionGlow > 0.35) &&
-        hazes.length < maxHaze &&
-        Math.random() < 0.38
-      ) {
+      if ((frontActive || ignitionGlow > 0.35) && hazes.length < maxHaze && Math.random() < 0.42) {
         const clampedFront = Math.max(0, Math.min(cw, frontLocalX));
         hazes.push({
           x: PAD_X + clampedFront - dir * (10 + Math.random() * 26),
@@ -848,7 +824,7 @@ export function GoldenFuseLoader({
 
       ctx.restore();
 
-      if (easedBurn >= 1.1 && !completedRef.current) {
+      if (easedBurn >= 1.16 && !completedRef.current) {
         completedRef.current = true;
         onFuseCompleteRef.current();
         return;
