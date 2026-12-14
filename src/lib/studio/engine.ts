@@ -1544,7 +1544,6 @@ export function createStudioEngine(
 
   const tick = () => {
     if (destroyed) return;
-    if (renderPaused && readyFired) return;
     if (typeof document !== "undefined" && document.hidden) {
       lastTime = performance.now();
       frameId = window.setTimeout(tick, 220);
@@ -1556,8 +1555,8 @@ export function createStudioEngine(
     lastTime = now;
     elapsed += dt;
 
-    // Sample real active frame times for silent Adaptive FPS auto-tuning
-    if (!isSoftwareGl && adaptiveStage < 2 && rawMs > 4 && rawMs < 240) {
+    // Sample real active frame times for silent Adaptive FPS auto-tuning (only after preloader clears)
+    if (!renderPaused && !isSoftwareGl && adaptiveStage < 2 && rawMs > 4 && rawMs < 240) {
       if (adaptiveWarmup > 0) {
         adaptiveWarmup--;
       } else if (adaptiveCooldownFrames > 0) {
@@ -1718,8 +1717,12 @@ export function createStudioEngine(
       options.onReady?.();
     }
 
-    // Stay idle after Frame 1 while covered by the opaque entry curtain so 100% GPU goes to the Golden Fuse
-    if (renderPaused) return;
+    // While covered by the opaque entry curtain, throttle to a quiet 380ms warmup tick (<2% GPU)
+    // so async PBR/project textures upload incrementally to VRAM instead of spiking when the curtain lifts
+    if (renderPaused) {
+      frameId = window.setTimeout(tick, 380);
+      return;
+    }
 
     if (isSoftwareGl) afterDraw(tick);
     else frameId = requestAnimationFrame(tick);
