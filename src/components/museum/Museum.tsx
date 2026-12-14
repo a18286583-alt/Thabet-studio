@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
@@ -436,7 +437,7 @@ export function Museum() {
   const [plan, setPlan] = useState<MuseumPlan | null>(null);
   const [fallback, setFallback] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [loadPhase, setLoadPhase] = useState(0);
+  const [sceneReady, setSceneReady] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [adminTab, setAdminTab] = useState<AdminTab>("identity");
   const [zenMode, setZenMode] = useState(false);
@@ -538,20 +539,18 @@ export function Museum() {
   }, [exhibits, hydrated, portfolio.halls, portfolio.identity]);
 
   useEffect(() => {
-    const safetyTimer = window.setTimeout(() => setLoaded(true), 6000);
+    const safetyTimer = window.setTimeout(() => setLoaded(true), 7500);
     return () => {
       window.clearTimeout(safetyTimer);
       window.clearTimeout(readyTimerRef.current);
     };
   }, []);
 
-  useEffect(() => {
-    if (loaded) return;
-    const interval = window.setInterval(() => {
-      setLoadPhase((prev) => (prev + 1) % 2);
-    }, 1700);
-    return () => window.clearInterval(interval);
-  }, [loaded]);
+  const dismissLoader = useCallback(() => {
+    if (!sceneReady || loaded) return;
+    window.clearTimeout(readyTimerRef.current);
+    setLoaded(true);
+  }, [sceneReady, loaded]);
 
   const handlePortfolioChange = useCallback((next: PortfolioData) => {
     setRawPortfolio(next);
@@ -852,8 +851,13 @@ export function Museum() {
           monogram: initialData.identity.monogram,
         },
         onReady: () => {
+          setSceneReady(true);
+          const prefersReduced =
+            typeof window !== "undefined" &&
+            window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
           const elapsed = performance.now() - mountTimeRef.current;
-          const waitMs = Math.max(0, 520 - elapsed);
+          const minShowcaseMs = prefersReduced ? 350 : 3200;
+          const waitMs = Math.max(0, minShowcaseMs - elapsed);
           if (waitMs <= 16) {
             setLoaded(true);
           } else {
@@ -2018,32 +2022,82 @@ export function Museum() {
     );
   }
 
-  const loadingMessages =
+  const quoteLeadWords =
     lang === "ar"
       ? [
-          "جارٍ تجهيز القاعة ثلاثية الأبعاد والإضاءة المعمارية...",
-          "مرحباً بك في استوديو ثابت الصهيبي — استعد لجولة تفاعلية سلسة",
+          "بعض",
+          "المواقع",
+          "لا",
+          "تدخلها",
+          "لتتصفّحها،",
+          "بل",
+          "لتعيش",
+          "تجربة",
+          "من",
+          "الدهشة",
+          "والانبهار...",
         ]
       : [
-          "Preparing the 3D architectural studio and lighting...",
-          "Welcome to Thabet Alsohipy Studio — your interactive tour is ready",
+          "Some",
+          "websites",
+          "aren’t",
+          "meant",
+          "to",
+          "be",
+          "browsed,",
+          "but",
+          "lived",
+          "in",
+          "pure",
+          "wonder...",
         ];
 
-  const loadingTip =
+  const quoteClimaxWords =
     lang === "ar"
-      ? "مرّر أو اسحب للتجوّل داخل المعرض، واضغط على أي عمل لاستعراض تفاصيله"
-      : "Scroll or drag to walk through the gallery, and click any work to inspect";
+      ? ["حيث", "يتحوّل", "الكود", "إلى", "فن،", "والتصميم", "إلى", "تجربة", "لا", "تُنسى."]
+      : [
+          "Where",
+          "code",
+          "turns",
+          "into",
+          "art,",
+          "and",
+          "design",
+          "into",
+          "an",
+          "unforgettable",
+          "experience.",
+        ];
+
+  const leadAccentStart = quoteLeadWords.length - 2;
+
+  const loadingStatusLabel =
+    lang === "ar"
+      ? sceneReady
+        ? "القاعة جاهزة — اضغط في أي مكان للدخول"
+        : "جارٍ تجهيز القاعة ثلاثية الأبعاد والإضاءة المعمارية..."
+      : sceneReady
+        ? "Studio ready — click anywhere to enter"
+        : "Preparing the 3D architectural studio and lighting...";
 
   return (
     <section className="mu-room" dir={t.dir}>
       <div ref={stageRef} className="mu-stage">
         <canvas ref={canvasRef} aria-hidden="true" className="mu-canvas" />
         <div
-          className={loaded ? "mu-load mu-loaded" : "mu-load"}
+          className={[
+            "mu-load",
+            loaded ? "mu-loaded" : "",
+            sceneReady && !loaded ? "mu-load-can-skip" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           role="status"
           aria-live="polite"
           aria-hidden={loaded}
+          onClick={dismissLoader}
         >
+          <div className="mu-load-aura" aria-hidden="true" />
           <div className="mu-load-inner">
             <div className="mu-load-emblem" aria-hidden="true">
               <span className="mu-load-halo" />
@@ -2059,13 +2113,53 @@ export function Museum() {
               </p>
               <p className="mu-load-sub">{t.brandSubtitle}</p>
             </div>
-            <div className="mu-load-bar" aria-hidden="true">
-              <i />
+
+            <div className="mu-load-divider" aria-hidden="true">
+              <span className="mu-load-divider-line" />
+              <span className="mu-load-divider-gem" />
+              <span className="mu-load-divider-line" />
             </div>
-            <p key={loadPhase} className="mu-load-msg">
-              {loadingMessages[loadPhase]}
+
+            <blockquote className="mu-load-quote">
+              <p className="mu-load-quote-lead">
+                {quoteLeadWords.map((word, idx) => (
+                  <span
+                    key={`lead-${lang}-${idx}`}
+                    className={
+                      idx >= leadAccentStart ? "mu-load-word mu-load-word-accent" : "mu-load-word"
+                    }
+                    style={{ "--d": `${(0.18 + idx * 0.068).toFixed(3)}s` } as CSSProperties}
+                  >
+                    {word}
+                  </span>
+                ))}
+              </p>
+              <p className="mu-load-quote-climax">
+                {quoteClimaxWords.map((word, idx) => (
+                  <span
+                    key={`climax-${lang}-${idx}`}
+                    className="mu-load-word mu-load-word-gold"
+                    style={{ "--d": `${(1.04 + idx * 0.072).toFixed(3)}s` } as CSSProperties}
+                  >
+                    {word}
+                  </span>
+                ))}
+                <span
+                  className="mu-load-spark"
+                  style={{ "--d": "1.82s" } as CSSProperties}
+                  aria-hidden="true"
+                >
+                  ✨
+                </span>
+              </p>
+            </blockquote>
+
+            <div className="mu-load-bar" aria-hidden="true">
+              <i className={sceneReady ? "mu-load-bar-done" : ""} />
+            </div>
+            <p className={sceneReady ? "mu-load-status mu-load-status-ready" : "mu-load-status"}>
+              {loadingStatusLabel}
             </p>
-            <p className="mu-load-tip">{loadingTip}</p>
           </div>
         </div>
         {!zenMode && header}

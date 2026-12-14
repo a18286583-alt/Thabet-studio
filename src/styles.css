@@ -607,7 +607,7 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
 }
 
 /* ------------------------------------------------------------------
- * Architectural Studio Entry Preloader — Orbital Monogram Curtain
+ * Architectural Studio Entry Preloader — Poetic Calligraphy Curtain
  * ------------------------------------------------------------------ */
 .mu-load {
   position: absolute;
@@ -615,24 +615,54 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   z-index: 12;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: 28px 22px;
+  overflow: hidden;
   pointer-events: auto;
   background:
-    radial-gradient(circle at 50% 42%, rgba(168, 139, 101, 0.16) 0%, rgba(112, 93, 70, 0.05) 36%, transparent 66%),
+    radial-gradient(circle at 50% 42%, rgba(168, 139, 101, 0.16) 0%, rgba(112, 93, 70, 0.05) 38%, transparent 68%),
     linear-gradient(180deg, #151719 0%, #1c1e1f 52%, #141618 100%);
   opacity: 1;
   transform: scale(1);
   transition:
-    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0s 0.85s;
-  animation: mu-loadout 0.65s 7.5s forwards;
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 0.9s;
+  animation: mu-loadout 0.65s 8.5s forwards;
+}
+
+.mu-load-can-skip {
+  cursor: pointer;
 }
 
 .light-mode .mu-load {
   background:
-    radial-gradient(circle at 50% 42%, rgba(168, 139, 101, 0.18) 0%, rgba(168, 139, 101, 0.05) 38%, transparent 68%),
+    radial-gradient(circle at 50% 42%, rgba(168, 139, 101, 0.18) 0%, rgba(168, 139, 101, 0.05) 40%, transparent 70%),
     linear-gradient(180deg, #f6f0e6 0%, #ede4d6 55%, #e6dbc9 100%);
+}
+
+.mu-load-aura {
+  position: absolute;
+  width: min(760px, 92vw);
+  height: min(440px, 60vh);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(212, 182, 132, 0.14) 0%,
+    rgba(168, 139, 101, 0.05) 46%,
+    transparent 74%
+  );
+  filter: blur(26px);
+  animation: mu-aura-drift 6.4s ease-in-out infinite;
+}
+
+.light-mode .mu-load-aura {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(168, 139, 101, 0.2) 0%,
+    rgba(168, 139, 101, 0.06) 46%,
+    transparent 74%
+  );
 }
 
 .mu-loaded {
@@ -647,19 +677,22 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
 }
 
 .mu-load-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 20px;
-  max-width: 420px;
-  animation: mu-load-enter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  gap: 18px;
+  width: 100%;
+  max-width: 640px;
+  animation: mu-load-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .mu-load-emblem {
   position: relative;
-  width: 118px;
-  height: 118px;
+  width: 96px;
+  height: 96px;
   display: grid;
   place-items: center;
 }
@@ -679,7 +712,7 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
 }
 
 .mu-load-ring-inner {
-  inset: 13px;
+  inset: 11px;
   border: 1px solid rgba(197, 187, 170, 0.12);
   border-bottom-color: rgba(226, 206, 174, 0.85);
   border-left-color: rgba(168, 139, 101, 0.36);
@@ -700,7 +733,7 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
 
 .mu-load-halo {
   position: absolute;
-  inset: 24px;
+  inset: 20px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(168, 139, 101, 0.24) 0%, rgba(168, 139, 101, 0) 72%);
   animation: mu-halo-breathe 2.6s ease-in-out infinite;
@@ -709,8 +742,8 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
 .mu-load-mark {
   position: relative;
   z-index: 1;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   color: var(--ink-strong);
@@ -726,29 +759,183 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .mu-load-brand {
   margin: 0;
   font-family: var(--font-outfit);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.24em;
   color: var(--ink-strong);
 }
 
 .mu-load-sub {
   margin: 0;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--copper);
 }
 
+/* Expanding architectural bronze hairline divider */
+.mu-load-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(240px, 64vw);
+  margin: 2px 0;
+}
+
+.mu-load-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 182, 132, 0.55) 50%,
+    rgba(168, 139, 101, 0.85) 100%
+  );
+  transform-origin: center;
+  animation: mu-rule-draw 0.85s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mu-load-divider-line:last-child {
+  background: linear-gradient(
+    90deg,
+    rgba(168, 139, 101, 0.85) 0%,
+    rgba(212, 182, 132, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+.mu-load-divider-gem {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: #d8be94;
+  box-shadow: 0 0 10px rgba(216, 190, 148, 0.75);
+  animation: mu-gem-bloom 0.65s 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.light-mode .mu-load-divider-gem {
+  background: #8a683e;
+  box-shadow: 0 0 8px rgba(138, 104, 62, 0.35);
+}
+
+/* Poetic Architectural Quote — Word-by-word Calligraphy Blur-Rise */
+.mu-load-quote {
+  margin: 4px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 600px;
+}
+
+.mu-load-quote-lead,
+.mu-load-quote-climax {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.34em;
+  row-gap: 0.18em;
+  text-wrap: balance;
+}
+
+.mu-load-quote-lead {
+  font-size: clamp(17px, 2.35vw, 22px);
+  line-height: 1.72;
+  font-weight: 500;
+  color: rgba(232, 227, 219, 0.9);
+  letter-spacing: 0.005em;
+}
+
+.light-mode .mu-load-quote-lead {
+  color: rgba(39, 31, 23, 0.86);
+}
+
+.mu-load-quote-climax {
+  font-size: clamp(19px, 2.8vw, 26px);
+  line-height: 1.72;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+[dir="rtl"] .mu-load-quote-lead,
+[dir="rtl"] .mu-load-quote-climax {
+  letter-spacing: 0;
+}
+
+.mu-load-word {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  animation: mu-word-reveal 0.78s var(--d, 0s) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.mu-load-word-accent {
+  color: #f3e4c9;
+  text-shadow: 0 0 22px rgba(212, 182, 132, 0.32);
+}
+
+.light-mode .mu-load-word-accent {
+  color: #6e4e2a;
+  text-shadow: 0 0 18px rgba(168, 139, 101, 0.2);
+}
+
+.mu-load-word-gold {
+  color: #e6cca0;
+  background-image: linear-gradient(
+    110deg,
+    #c6a473 0%,
+    #f6e7c8 26%,
+    #fff7e6 48%,
+    #d4b17b 72%,
+    #c6a473 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(212, 182, 132, 0.22));
+  animation:
+    mu-word-reveal 0.84s var(--d, 0s) cubic-bezier(0.16, 1, 0.3, 1) both,
+    mu-gold-shimmer 4.2s 1.3s ease-in-out infinite;
+}
+
+.light-mode .mu-load-word-gold {
+  color: #5b3f1e;
+  background-image: linear-gradient(
+    110deg,
+    #5a3f1f 0%,
+    #9f7842 32%,
+    #c4995d 50%,
+    #705028 74%,
+    #5a3f1f 100%
+  );
+  filter: drop-shadow(0 2px 10px rgba(138, 104, 62, 0.16));
+}
+
+.mu-load-spark {
+  display: inline-block;
+  font-size: 0.92em;
+  line-height: 1;
+  transform-origin: center;
+  filter: drop-shadow(0 0 12px rgba(246, 226, 178, 0.72));
+  animation:
+    mu-spark-pop 0.72s var(--d, 1.8s) cubic-bezier(0.22, 1, 0.36, 1) both,
+    mu-spark-glint 2.6s 2.45s ease-in-out infinite;
+}
+
 .mu-load-bar {
   position: relative;
-  width: 184px;
+  width: 196px;
   height: 2px;
+  margin-top: 4px;
   border-radius: 999px;
   background: rgba(197, 187, 170, 0.16);
   overflow: hidden;
@@ -763,27 +950,56 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(168, 139, 101, 0.2) 0%, #d8be94 50%, rgba(168, 139, 101, 0.2) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(168, 139, 101, 0.2) 0%,
+    #e5cca0 50%,
+    rgba(168, 139, 101, 0.2) 100%
+  );
   transform-origin: left;
   animation: mu-loadbar 1.75s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
-.mu-load-msg {
-  margin: 0;
-  min-height: 24px;
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--ink-soft);
-  text-wrap: balance;
-  animation: mu-msg-fade 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+.mu-load-bar i.mu-load-bar-done {
+  animation: none;
+  transform: scaleX(1);
+  background: linear-gradient(90deg, #9f8159 0%, #f1ddb7 50%, #9f8159 100%);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.mu-load-tip {
-  margin: 2px 0 0;
-  font-size: 12px;
+.mu-load-status {
+  margin: 0;
+  min-height: 22px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--ink-muted);
   text-wrap: balance;
+  transition: color 0.4s ease, opacity 0.4s ease;
+}
+
+.mu-load-status-ready {
+  color: var(--copper);
+  animation: mu-msg-fade 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (max-width: 640px) {
+  .mu-load-inner {
+    gap: 14px;
+  }
+
+  .mu-load-emblem {
+    width: 82px;
+    height: 82px;
+  }
+
+  .mu-load-mark {
+    width: 31px;
+    height: 31px;
+  }
+
+  .mu-load-quote {
+    gap: 10px;
+  }
 }
 
 @keyframes mu-load-enter {
@@ -794,6 +1010,99 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes mu-aura-drift {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.96) translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-10px);
+  }
+}
+
+@keyframes mu-rule-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mu-gem-bloom {
+  from {
+    opacity: 0;
+    transform: rotate(45deg) scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+@keyframes mu-word-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+    filter: blur(7px);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes mu-gold-shimmer {
+  0% {
+    background-position: 110% 50%;
+  }
+  50% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 110% 50%;
+  }
+}
+
+@keyframes mu-spark-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) rotate(-32deg) translateY(8px);
+    filter: blur(4px) drop-shadow(0 0 0 rgba(246, 226, 178, 0));
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.22) rotate(8deg) translateY(-2px);
+    filter: blur(0) drop-shadow(0 0 18px rgba(246, 226, 178, 0.92));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+    filter: blur(0) drop-shadow(0 0 12px rgba(246, 226, 178, 0.72));
+  }
+}
+
+@keyframes mu-spark-glint {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 10px rgba(246, 226, 178, 0.55));
+  }
+  50% {
+    transform: scale(1.16) rotate(9deg);
+    filter: drop-shadow(0 0 20px rgba(255, 240, 200, 0.95));
   }
 }
 
@@ -869,10 +1178,16 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mu-load-aura,
   .mu-load-ring-outer,
   .mu-load-ring-inner,
   .mu-load-halo,
   .mu-load-mark,
+  .mu-load-divider-line,
+  .mu-load-divider-gem,
+  .mu-load-word,
+  .mu-load-word-gold,
+  .mu-load-spark,
   .mu-load-bar i {
     animation: none;
   }
