@@ -45,6 +45,7 @@ type StudioApi = MuseumApi & {
   updateIdentity?: (id: BrandWallIdentity) => void;
   setTheme?: (theme: StudioTheme) => void;
   setLang?: (lang: StudioLang) => void;
+  setPaused?: (paused: boolean) => void;
 };
 
 const ALL_SHEETS: string[] = [
@@ -549,6 +550,13 @@ export function Museum() {
       setLoaded(true);
     }
   }, [sceneReady, fuseDone, loaded]);
+
+  // Wake up the 3D render loop the exact moment the entry curtain begins lifting
+  useEffect(() => {
+    if (loaded) {
+      apiRef.current?.setPaused?.(false);
+    }
+  }, [loaded]);
 
   const handleFuseComplete = useCallback(() => {
     setFuseDone(true);
@@ -1145,8 +1153,8 @@ export function Museum() {
   }, []);
 
   const shown = exhibits[current];
-  const showCard = !!shown && active >= 0 && !open && !zenMode;
-  const showIntro = active === -1 && !open && !zenMode;
+  const showCard = loaded && !!shown && active >= 0 && !open && !zenMode;
+  const showIntro = loaded && active === -1 && !open && !zenMode;
 
   const getCardActionLabel = (index: number) => {
     if (index < Math.min(6, portfolio.projects.length)) return t.cardAction.project;
@@ -2019,7 +2027,10 @@ export function Museum() {
   }
 
   return (
-    <section className="mu-room" dir={t.dir}>
+    <section
+      className={loaded ? "mu-room mu-room-revealed" : "mu-room mu-room-pending"}
+      dir={t.dir}
+    >
       <div ref={stageRef} className="mu-stage">
         <canvas ref={canvasRef} aria-hidden="true" className="mu-canvas" />
         <GoldenFuseLoader

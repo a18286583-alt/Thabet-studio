@@ -1540,8 +1540,11 @@ export function createStudioEngine(
     updateSize();
   };
 
+  let renderPaused = true;
+
   const tick = () => {
     if (destroyed) return;
+    if (renderPaused && readyFired) return;
     if (typeof document !== "undefined" && document.hidden) {
       lastTime = performance.now();
       frameId = window.setTimeout(tick, 220);
@@ -1714,6 +1717,9 @@ export function createStudioEngine(
       readyFired = true;
       options.onReady?.();
     }
+
+    // Stay idle after Frame 1 while covered by the opaque entry curtain so 100% GPU goes to the Golden Fuse
+    if (renderPaused) return;
 
     if (isSoftwareGl) afterDraw(tick);
     else frameId = requestAnimationFrame(tick);
@@ -1927,11 +1933,23 @@ export function createStudioEngine(
     },
   };
 
-  // Expose live identity, theme, and language refresh helpers on the returned API
+  // Expose live identity, theme, language, and render-pause helpers on the returned API
   const extApi = api as MuseumApi & {
     updateIdentity?: (id: BrandWallIdentity) => void;
     setTheme?: (theme: "light" | "dark") => void;
     setLang?: (lang: "ar" | "en") => void;
+    setPaused?: (paused: boolean) => void;
+  };
+
+  extApi.setPaused = (paused: boolean) => {
+    if (destroyed || renderPaused === paused) return;
+    renderPaused = paused;
+    if (!paused && readyFired) {
+      lastTime = performance.now();
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      tick();
+    }
   };
 
   extApi.updateIdentity = (nextId: BrandWallIdentity) => {

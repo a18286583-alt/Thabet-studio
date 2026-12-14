@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { StudioLang, StudioTheme } from "@/lib/museum/i18n";
 
@@ -61,7 +61,6 @@ interface MistParticle {
   alpha: number;
 }
 
-// Deterministic pseudo-random helper so procedural crack veins stay stable per card
 function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -72,15 +71,15 @@ function mulberry32(seed: number) {
   };
 }
 
-// World-locked kintsugi fracture vein network spanning the plaque (normalized 0..1)
-function generateCrackNetwork(cols = 26, rows = 8): CrackSegment[] {
+// World-locked kintsugi fracture network spanning the plaque (normalized 0..1)
+function generateCrackNetwork(cols = 24, rows = 7): CrackSegment[] {
   const rand = mulberry32(42917);
   const pts: { x: number; y: number }[][] = [];
   for (let r = 0; r <= rows; r++) {
     const rowPts: { x: number; y: number }[] = [];
     for (let c = 0; c <= cols; c++) {
-      const jx = c === 0 || c === cols ? 0 : (rand() - 0.5) * (0.72 / cols);
-      const jy = r === 0 || r === rows ? 0 : (rand() - 0.5) * (0.72 / rows);
+      const jx = c === 0 || c === cols ? 0 : (rand() - 0.5) * (0.7 / cols);
+      const jy = r === 0 || r === rows ? 0 : (rand() - 0.5) * (0.7 / rows);
       rowPts.push({ x: c / cols + jx, y: r / rows + jy });
     }
     pts.push(rowPts);
@@ -94,18 +93,35 @@ function generateCrackNetwork(cols = 26, rows = 8): CrackSegment[] {
       const right = pts[r]?.[c + 1];
       const down = pts[r + 1]?.[c];
       const diag = pts[r + 1]?.[c + 1];
-      if (right && rand() > 0.12) {
-        segs.push({ x1: p.x, y1: p.y, x2: right.x, y2: right.y, weight: 0.65 + rand() * 0.9 });
+      if (right && rand() > 0.14) {
+        segs.push({ x1: p.x, y1: p.y, x2: right.x, y2: right.y, weight: 0.65 + rand() * 0.85 });
       }
-      if (down && rand() > 0.14) {
-        segs.push({ x1: p.x, y1: p.y, x2: down.x, y2: down.y, weight: 0.6 + rand() * 0.85 });
+      if (down && rand() > 0.16) {
+        segs.push({ x1: p.x, y1: p.y, x2: down.x, y2: down.y, weight: 0.6 + rand() * 0.8 });
       }
-      if (diag && rand() > 0.58) {
-        segs.push({ x1: p.x, y1: p.y, x2: diag.x, y2: diag.y, weight: 0.5 + rand() * 0.6 });
+      if (diag && rand() > 0.6) {
+        segs.push({ x1: p.x, y1: p.y, x2: diag.x, y2: diag.y, weight: 0.5 + rand() * 0.55 });
       }
     }
   }
   return segs;
+}
+
+// Pre-rendered offscreen radial sprite so drawing dozens of particles uses fast GPU drawImage blits
+function makeRadialSprite(size: number, stops: [number, string][]): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d");
+  if (!g) return c;
+  const half = size / 2;
+  const grad = g.createRadialGradient(half, half, 0, half, half, half);
+  for (const [offset, color] of stops) {
+    grad.addColorStop(offset, color);
+  }
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return c;
 }
 
 const CRACK_NETWORK = generateCrackNetwork();
@@ -114,8 +130,11 @@ const PAD_X = 110;
 const PAD_TOP = 128;
 const PAD_BOTTOM = 90;
 
-const HOLD_SEC = 1.25;
-const BURN_SEC = 3.25;
+// Choreographed timing:
+// 1. Calm quote reading beat while WebGL finishes Frame 1 (min 1.15s total before ignition)
+// 2. Smooth 2.45s molten-gold fuse dissolve once GPU is 100% free
+const READ_BEAT_SEC = 0.9;
+const BURN_SEC = 2.45;
 
 export function GoldenFuseLoader({
   lang,
@@ -135,11 +154,16 @@ export function GoldenFuseLoader({
   const onFuseCompleteRef = useRef(onFuseComplete);
   onFuseCompleteRef.current = onFuseComplete;
 
+  // Phase controls CSS calm-down so top orbital emblem yields visual focus when the molten fuse ignites
+  const [burning, setBurning] = useState(false);
+
   const isRtl = lang === "ar";
   const isLight = theme === "light";
 
+  // Start the 2D particle fuse ONLY AFTER Three.js has finished Frame 1 & paused its 3D loop!
+  // Zero GPU/main-thread contention = silky 60fps on both desktop and mobile.
   useEffect(() => {
-    if (loaded) return;
+    if (loaded || !sceneReady) return;
 
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -159,15 +183,47 @@ export function GoldenFuseLoader({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const isCompact = typeof window !== "undefined" && window.innerWidth < 640;
+    const maxEmbers = isCompact ? 68 : 115;
+    const maxFlakes = isCompact ? 62 : 105;
+    const maxMists = isCompact ? 18 : 28;
+
+    // Pre-rendered offscreen stamps (eliminates 100+ per-frame createRadialGradient allocations)
+    const brightSparkSprite = makeRadialSprite(32, [
+      [0, "rgba(255, 252, 236, 1)"],
+      [0.35, "rgba(244, 208, 134, 0.82)"],
+      [0.72, "rgba(196, 148, 78, 0.28)"],
+      [1, "rgba(168, 139, 101, 0)"],
+    ]);
+    const warmSparkSprite = makeRadialSprite(32, [
+      [0, "rgba(250, 230, 180, 0.95)"],
+      [0.45, "rgba(202, 158, 92, 0.58)"],
+      [1, "rgba(168, 139, 101, 0)"],
+    ]);
+    const mistSprite = makeRadialSprite(
+      64,
+      isLight
+        ? [
+            [0, "rgba(116, 95, 68, 0.9)"],
+            [0.52, "rgba(168, 139, 101, 0.4)"],
+            [1, "rgba(168, 139, 101, 0)"],
+          ]
+        : [
+            [0, "rgba(204, 168, 112, 0.82)"],
+            [0.5, "rgba(122, 98, 66, 0.36)"],
+            [1, "rgba(42, 36, 30, 0)"],
+          ],
+    );
+
     let raf = 0;
     let cw = cardEl.offsetWidth || 520;
     let ch = cardEl.offsetHeight || 120;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.35 : 1.75);
 
     const resize = () => {
       cw = Math.max(240, cardEl.offsetWidth || 520);
       ch = Math.max(84, cardEl.offsetHeight || 120);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, isCompact ? 1.35 : 1.75);
       const totalW = cw + PAD_X * 2;
       const totalH = ch + PAD_TOP + PAD_BOTTOM;
       canvas.width = Math.round(totalW * dpr);
@@ -186,18 +242,13 @@ export function GoldenFuseLoader({
 
     const startTime = performance.now();
     let prevTime = startTime;
-
-    // Direction: RTL dissolves left -> right (keeping the beginning of the Arabic text visible longest);
-    // LTR dissolves right -> left (matching the Fuse screenshots).
+    let burnStateSet = false;
     const dir = isRtl ? 1 : -1;
 
-    const jagOffset = (normY: number, t: number, amp: number, phaseShift = 0) => {
-      return (
-        Math.sin(normY * 14.5 + t * 4.4 + phaseShift) * amp * 0.45 +
-        Math.sin(normY * 29.0 - t * 6.2 + phaseShift * 1.7) * amp * 0.32 +
-        Math.cos(normY * 9.2 + t * 2.8 - phaseShift) * amp * 0.23
-      );
-    };
+    const jagOffset = (normY: number, t: number, amp: number, phaseShift = 0) =>
+      Math.sin(normY * 14.5 + t * 4.2 + phaseShift) * amp * 0.46 +
+      Math.sin(normY * 28.0 - t * 5.8 + phaseShift * 1.7) * amp * 0.31 +
+      Math.cos(normY * 9.0 + t * 2.6 - phaseShift) * amp * 0.23;
 
     const drawRoundedRectPath = (x: number, y: number, w: number, h: number, r: number) => {
       const rr = Math.min(r, w / 2, h / 2);
@@ -215,138 +266,122 @@ export function GoldenFuseLoader({
     };
 
     const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      const dt = Math.min(0.045, Math.max(0.004, (now - prevTime) / 1000));
       prevTime = now;
       const elapsed = (now - startTime) / 1000;
 
-      // Smooth progress: 0 during HOLD_SEC, then sweeps 0 -> 1.18 across BURN_SEC
-      const burnT = Math.max(0, (elapsed - HOLD_SEC) / BURN_SEC);
-      // Slight ease-in at ignition, then steady dramatic glide
-      const easedBurn =
-        burnT <= 0 ? 0 : burnT < 0.14 ? (burnT * burnT) / 0.14 : Math.min(1.22, burnT);
+      const burnT = Math.max(0, (elapsed - READ_BEAT_SEC) / BURN_SEC);
+      if (burnT > 0.01 && !burnStateSet) {
+        burnStateSet = true;
+        setBurning(true);
+      }
 
-      const ignitionGlow = Math.min(1, Math.max(0, (elapsed - 0.35) / 0.85));
-      const crackBandW = Math.min(76, cw * 0.165);
-      const travelDist = cw + crackBandW * 1.18;
+      // Smooth cubic ease-in at ignition, then silky constant glide across the plaque
+      const easedBurn =
+        burnT <= 0 ? 0 : burnT < 0.14 ? (burnT * burnT) / 0.14 : Math.min(1.2, burnT);
+
+      const ignitionGlow = Math.min(1, Math.max(0, (elapsed - 0.3) / 0.6));
+      const crackBandW = Math.min(72, cw * 0.16);
+      const jagAmp = Math.min(11, cw * 0.02);
+      const travelDist = cw + crackBandW * 1.16;
       const frontLocalX = isRtl ? easedBurn * travelDist : cw - easedBurn * travelDist;
       const backLocalX = frontLocalX - dir * crackBandW;
 
-      // Update slim progress bar cleanly without React re-renders
       if (barFillRef.current) {
-        const barPct = Math.min(1, elapsed / (HOLD_SEC + BURN_SEC));
-        barFillRef.current.style.transform = `scaleX(${Math.max(0.06, barPct)})`;
+        const barPct = Math.min(1, 0.22 + (elapsed / (READ_BEAT_SEC + BURN_SEC)) * 0.78);
+        barFillRef.current.style.transform = `scaleX(${barPct.toFixed(3)})`;
       }
 
-      // 1. Update HTML card jagged clip-path so typography gets consumed right at the molten gold seam
-      const steps = 11;
-      const jagAmp = Math.min(12, cw * 0.022);
+      // 1. GPU-composited rectangular inset clip-path on the HTML card (zero polygon text repaints!)
+      // Positioned right under the center of the jagged canvas seam so the glowing molten seam masks it seamlessly.
       if (easedBurn <= 0.002) {
-        cardEl.style.clipPath = "none";
+        cardEl.style.clipPath = "inset(0 0 0 0)";
         cardEl.style.opacity = "1";
-      } else if ((isRtl && frontLocalX >= cw + 14) || (!isRtl && frontLocalX <= -14)) {
+      } else if ((isRtl && frontLocalX >= cw + 8) || (!isRtl && frontLocalX <= -8)) {
         cardEl.style.clipPath = "inset(0 100% 0 0)";
         cardEl.style.opacity = "0";
       } else {
-        const polyPts: string[] = [];
         if (isRtl) {
-          // Keep RIGHT portion (from jagged frontLocalX to 100%)
-          for (let i = 0; i <= steps; i++) {
-            const ny = i / steps;
-            const px = Math.max(0, Math.min(cw, frontLocalX + jagOffset(ny, elapsed, jagAmp)));
-            polyPts.push(`${((px / cw) * 100).toFixed(2)}% ${(ny * 100).toFixed(1)}%`);
-          }
-          polyPts.push("100% 100%", "100% 0%");
+          const cutLeft = Math.max(0, Math.min(cw, frontLocalX - jagAmp * 0.25));
+          cardEl.style.clipPath = `inset(0 0 0 ${cutLeft.toFixed(1)}px)`;
         } else {
-          // Keep LEFT portion (from 0% to jagged frontLocalX)
-          polyPts.push("0% 0%");
-          for (let i = 0; i <= steps; i++) {
-            const ny = i / steps;
-            const px = Math.max(0, Math.min(cw, frontLocalX + jagOffset(ny, elapsed, jagAmp)));
-            polyPts.push(`${((px / cw) * 100).toFixed(2)}% ${(ny * 100).toFixed(1)}%`);
-          }
-          polyPts.push("0% 100%");
+          const cutRight = Math.max(0, Math.min(cw, cw - frontLocalX - jagAmp * 0.25));
+          cardEl.style.clipPath = `inset(0 ${cutRight.toFixed(1)}px 0 0)`;
         }
-        cardEl.style.clipPath = `polygon(${polyPts.join(", ")})`;
         cardEl.style.opacity = "1";
       }
 
-      // 2. Spawn particles while the molten gold front or cracked band is intersecting the card
-      const frontActive = frontLocalX >= -14 && frontLocalX <= cw + 14;
-      const backActive = backLocalX >= -12 && backLocalX <= cw + 12;
+      // 2. Spawn particles
+      const frontActive = frontLocalX >= -12 && frontLocalX <= cw + 12;
+      const backActive = backLocalX >= -10 && backLocalX <= cw + 10;
 
-      // Trailing golden-bronze mist plume
-      if ((frontActive || ignitionGlow > 0.25) && mists.length < 44 && Math.random() < 0.52) {
+      if ((frontActive || ignitionGlow > 0.3) && mists.length < maxMists && Math.random() < 0.44) {
         const clampedFront = Math.max(0, Math.min(cw, frontLocalX));
-        const sy = PAD_TOP + Math.random() * ch * 0.72;
         mists.push({
-          x: PAD_X + clampedFront - dir * (4 + Math.random() * 24),
-          y: sy,
-          vx: -dir * (14 + Math.random() * 28),
-          vy: -(24 + Math.random() * 32),
-          radius: 14 + Math.random() * 18,
-          grow: 22 + Math.random() * 24,
+          x: PAD_X + clampedFront - dir * (6 + Math.random() * 20),
+          y: PAD_TOP + Math.random() * ch * 0.7,
+          vx: -dir * (16 + Math.random() * 24),
+          vy: -(24 + Math.random() * 28),
+          radius: 16 + Math.random() * 16,
+          grow: 20 + Math.random() * 20,
           life: 0,
-          maxLife: 1.15 + Math.random() * 0.9,
-          alpha: isLight ? 0.14 + Math.random() * 0.08 : 0.11 + Math.random() * 0.07,
+          maxLife: 1.0 + Math.random() * 0.75,
+          alpha: isLight ? 0.16 + Math.random() * 0.08 : 0.12 + Math.random() * 0.06,
         });
       }
 
-      // Rising molten gold sparks & embers along the active seam
-      if ((frontActive || ignitionGlow > 0.15) && embers.length < 150) {
-        const spawnCount = frontActive ? 4 : 2;
+      if ((frontActive || ignitionGlow > 0.2) && embers.length < maxEmbers) {
+        const spawnCount = frontActive ? (isCompact ? 2 : 3) : 1;
         const clampedFront = Math.max(0, Math.min(cw, frontLocalX));
         for (let i = 0; i < spawnCount; i++) {
           const ny = Math.random();
           const sx =
-            PAD_X + clampedFront + jagOffset(ny, elapsed, jagAmp) + (Math.random() - 0.5) * 10;
+            PAD_X + clampedFront + jagOffset(ny, elapsed, jagAmp) + (Math.random() - 0.5) * 8;
           const sy = PAD_TOP + ny * ch;
           embers.push({
             x: sx,
             y: sy,
-            vx: -dir * (16 + Math.random() * 58) + (Math.random() - 0.5) * 26,
-            vy: -(26 + Math.random() * 78),
-            size: 1.1 + Math.random() * 2.4,
+            vx: -dir * (18 + Math.random() * 54) + (Math.random() - 0.5) * 22,
+            vy: -(26 + Math.random() * 72),
+            size: 2.2 + Math.random() * 3.2,
             life: 0,
-            maxLife: 0.55 + Math.random() * 0.95,
+            maxLife: 0.5 + Math.random() * 0.85,
             phase: Math.random() * Math.PI * 2,
-            bright: Math.random() > 0.35,
+            bright: Math.random() > 0.38,
           });
         }
       }
 
-      // Crumbling dark-bronze & gold-leaf polygonal flakes breaking off the trailing fractured edge
-      if (backActive && easedBurn > 0.04 && flakes.length < 130) {
+      if (backActive && easedBurn > 0.04 && flakes.length < maxFlakes) {
         const clampedBack = Math.max(0, Math.min(cw, backLocalX));
-        const spawnFlakes = 3;
+        const spawnFlakes = isCompact ? 2 : 3;
         for (let i = 0; i < spawnFlakes; i++) {
           const ny = Math.random();
-          const sx = PAD_X + clampedBack + jagOffset(ny, elapsed, jagAmp * 1.15, 2.2);
-          const sy = PAD_TOP + ny * ch;
           flakes.push({
-            x: sx,
-            y: sy,
-            vx: -dir * (24 + Math.random() * 68) + (Math.random() - 0.5) * 16,
-            vy: (Math.random() - 0.55) * 44,
-            size: 2.0 + Math.random() * 3.8,
+            x: PAD_X + clampedBack + jagOffset(ny, elapsed, jagAmp * 1.15, 2.2),
+            y: PAD_TOP + ny * ch,
+            vx: -dir * (24 + Math.random() * 62) + (Math.random() - 0.5) * 14,
+            vy: (Math.random() - 0.55) * 40,
+            size: 2.0 + Math.random() * 3.5,
             rot: Math.random() * Math.PI * 2,
-            vrot: (Math.random() - 0.5) * 9.5,
+            vrot: (Math.random() - 0.5) * 8.5,
             life: 0,
-            maxLife: 0.75 + Math.random() * 0.95,
-            isGold: Math.random() > 0.48,
+            maxLife: 0.65 + Math.random() * 0.85,
+            isGold: Math.random() > 0.46,
             sides: Math.random() > 0.5 ? 4 : 3,
-            aspect: 0.55 + Math.random() * 0.65,
+            aspect: 0.55 + Math.random() * 0.6,
           });
         }
       }
 
-      // 3. Render Canvas Layers
+      // 3. Draw layers
       ctx.save();
       ctx.scale(dpr, dpr);
       const totalW = cw + PAD_X * 2;
       const totalH = ch + PAD_TOP + PAD_BOTTOM;
       ctx.clearRect(0, 0, totalW, totalH);
 
-      // LAYER A: Warm champagne/bronze atmospheric vapor mist
+      // LAYER A: Soft golden-bronze atmospheric mist (fast drawImage blits)
       for (let i = mists.length - 1; i >= 0; i--) {
         const m = mists[i];
         if (!m) continue;
@@ -359,32 +394,20 @@ export function GoldenFuseLoader({
         m.x += m.vx * dt;
         m.y += m.vy * dt;
         m.radius += m.grow * dt;
-        const fade = Math.sin(t * Math.PI) * m.alpha;
-        const grad = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.radius);
-        if (isLight) {
-          grad.addColorStop(0, `rgba(116, 95, 68, ${fade.toFixed(3)})`);
-          grad.addColorStop(0.55, `rgba(168, 139, 101, ${(fade * 0.45).toFixed(3)})`);
-          grad.addColorStop(1, "rgba(168, 139, 101, 0)");
-        } else {
-          grad.addColorStop(0, `rgba(196, 162, 108, ${(fade * 0.85).toFixed(3)})`);
-          grad.addColorStop(0.5, `rgba(118, 95, 64, ${(fade * 0.42).toFixed(3)})`);
-          grad.addColorStop(1, "rgba(42, 36, 30, 0)");
-        }
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = Math.sin(t * Math.PI) * m.alpha;
+        const d = m.radius * 2;
+        ctx.drawImage(mistSprite, m.x - m.radius, m.y - m.radius, d, d);
       }
+      ctx.globalAlpha = 1;
 
-      // LAYER B: Glowing Cracked Gold-Veined Zone (Kintsugi Char Band) clipped to plaque rounded rect
+      // LAYER B: Cracked Kintsugi Gold-Veined Band clipped to plaque bounds
       if (easedBurn > 0.004 && ((isRtl && backLocalX < cw + 8) || (!isRtl && backLocalX > -8))) {
         ctx.save();
         drawRoundedRectPath(PAD_X, PAD_TOP, cw, ch, 14);
         ctx.clip();
 
-        // Build jagged polygon for the trailing cracked band between frontLocalX and backLocalX
         ctx.beginPath();
-        const bandSteps = 18;
+        const bandSteps = 14;
         for (let i = 0; i <= bandSteps; i++) {
           const ny = i / bandSteps;
           const x = PAD_X + frontLocalX + jagOffset(ny, elapsed, jagAmp);
@@ -394,25 +417,23 @@ export function GoldenFuseLoader({
         }
         for (let i = bandSteps; i >= 0; i--) {
           const ny = i / bandSteps;
-          const x = PAD_X + backLocalX + jagOffset(ny, elapsed, jagAmp * 1.35, 2.2);
+          const x = PAD_X + backLocalX + jagOffset(ny, elapsed, jagAmp * 1.3, 2.2);
           const y = PAD_TOP + ny * ch;
           ctx.lineTo(x, y);
         }
         ctx.closePath();
 
-        // Fill charred bronze-obsidian base
         const bandGrad = ctx.createLinearGradient(PAD_X + frontLocalX, 0, PAD_X + backLocalX, 0);
-        bandGrad.addColorStop(0, "rgba(38, 30, 21, 0.98)");
-        bandGrad.addColorStop(0.55, "rgba(22, 20, 18, 0.95)");
-        bandGrad.addColorStop(1, "rgba(18, 17, 16, 0.88)");
+        bandGrad.addColorStop(0, "rgba(38, 30, 21, 0.99)");
+        bandGrad.addColorStop(0.58, "rgba(22, 20, 18, 0.95)");
+        bandGrad.addColorStop(1, "rgba(18, 17, 16, 0.86)");
         ctx.fillStyle = bandGrad;
         ctx.fill();
 
-        // Clip to the jagged cracked band and draw world-locked glowing molten-gold fracture veins
         ctx.clip();
         ctx.lineCap = "round";
-        const minNormX = Math.min(frontLocalX, backLocalX) / cw - 0.06;
-        const maxNormX = Math.max(frontLocalX, backLocalX) / cw + 0.06;
+        const minNormX = Math.min(frontLocalX, backLocalX) / cw - 0.05;
+        const maxNormX = Math.max(frontLocalX, backLocalX) / cw + 0.05;
 
         for (let i = 0; i < CRACK_NETWORK.length; i++) {
           const seg = CRACK_NETWORK[i];
@@ -425,21 +446,18 @@ export function GoldenFuseLoader({
           const sx2 = PAD_X + seg.x2 * cw;
           const sy2 = PAD_TOP + seg.y2 * ch;
           const midLocalX = (seg.x1 + seg.x2) * 0.5 * cw;
-          const distFromFront = Math.abs(frontLocalX - midLocalX);
-          const heat = Math.max(0, 1 - distFromFront / (crackBandW * 1.05));
-          if (heat <= 0.02) continue;
+          const heat = Math.max(0, 1 - Math.abs(frontLocalX - midLocalX) / (crackBandW * 1.05));
+          if (heat <= 0.03) continue;
 
-          // Warm outer gold bloom
-          ctx.strokeStyle = `rgba(218, 174, 98, ${(heat * 0.55).toFixed(3)})`;
-          ctx.lineWidth = seg.weight * (1.7 + heat * 1.4);
+          ctx.strokeStyle = `rgba(218, 174, 98, ${(heat * 0.55).toFixed(2)})`;
+          ctx.lineWidth = seg.weight * (1.6 + heat * 1.3);
           ctx.beginPath();
           ctx.moveTo(sx1, sy1);
           ctx.lineTo(sx2, sy2);
           ctx.stroke();
 
-          // Hot champagne-white core vein
-          ctx.strokeStyle = `rgba(255, 243, 210, ${(heat * heat * 0.92).toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.55, seg.weight * 0.72);
+          ctx.strokeStyle = `rgba(255, 243, 210, ${(heat * heat * 0.9).toFixed(2)})`;
+          ctx.lineWidth = Math.max(0.55, seg.weight * 0.7);
           ctx.beginPath();
           ctx.moveTo(sx1, sy1);
           ctx.lineTo(sx2, sy2);
@@ -448,14 +466,14 @@ export function GoldenFuseLoader({
         ctx.restore();
       }
 
-      // LAYER C: Molten Gold Plasma Corona & Luminous Seam (pure gold/champagne — no orange fire!)
-      if ((frontActive || (easedBurn <= 0.01 && ignitionGlow > 0.02)) && elapsed > 0.3) {
+      // LAYER C: Molten Gold Plasma Corona & Glowing Jagged Seam
+      if ((frontActive || (easedBurn <= 0.01 && ignitionGlow > 0.02)) && elapsed > 0.25) {
         const clampedFront = Math.max(0, Math.min(cw, frontLocalX));
         const edgeFade =
           frontLocalX < 0
-            ? Math.max(0, 1 + frontLocalX / 16)
+            ? Math.max(0, 1 + frontLocalX / 14)
             : frontLocalX > cw
-              ? Math.max(0, 1 - (frontLocalX - cw) / 16)
+              ? Math.max(0, 1 - (frontLocalX - cw) / 14)
               : 1;
         const seamIntensity = (easedBurn <= 0.01 ? ignitionGlow * 0.85 : 1) * edgeFade;
 
@@ -463,53 +481,44 @@ export function GoldenFuseLoader({
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
 
-          // Soft ambient molten-gold aura along the seam
-          const auraX = PAD_X + clampedFront;
-          const auraY = PAD_TOP + ch * 0.5;
-          const auraR = Math.max(ch * 0.82, 76);
-          const auraGrad = ctx.createRadialGradient(auraX, auraY, 4, auraX, auraY, auraR);
-          auraGrad.addColorStop(0, `rgba(255, 240, 198, ${(0.42 * seamIntensity).toFixed(3)})`);
-          auraGrad.addColorStop(0.35, `rgba(216, 176, 108, ${(0.24 * seamIntensity).toFixed(3)})`);
-          auraGrad.addColorStop(0.7, `rgba(158, 120, 68, ${(0.08 * seamIntensity).toFixed(3)})`);
-          auraGrad.addColorStop(1, "rgba(158, 120, 68, 0)");
-          ctx.fillStyle = auraGrad;
-          ctx.beginPath();
-          ctx.ellipse(auraX, auraY, auraR * 0.58, auraR * 0.92, 0, 0, Math.PI * 2);
-          ctx.fill();
+          // Ambient golden aura using pre-rendered bright spark sprite stretched vertically
+          ctx.globalAlpha = 0.5 * seamIntensity;
+          ctx.drawImage(brightSparkSprite, PAD_X + clampedFront - 56, PAD_TOP - 28, 112, ch + 56);
+          ctx.globalAlpha = 1;
 
-          // Rising liquid-gold plasma wisps cresting softly above the seam
-          const wispCount = 5;
+          // Sculpted rising liquid-gold plasma wisps
+          const wispCount = isCompact ? 4 : 5;
           for (let w = 0; w < wispCount; w++) {
-            const phase = elapsed * (5.2 + w * 1.1) + w * 2.1;
-            const wHeight = (26 + Math.sin(phase) * 14 + w * 5) * seamIntensity;
-            const wWidth = 9 + (w % 3) * 4.5;
-            const sway = Math.sin(phase * 0.85) * 7 - dir * 5;
-            const baseY = PAD_TOP + (w / (wispCount - 1)) * ch * 0.68 + 6;
+            const phase = elapsed * (5.0 + w * 1.05) + w * 2.1;
+            const wHeight = (24 + Math.sin(phase) * 12 + w * 4.5) * seamIntensity;
+            const wWidth = 8.5 + (w % 3) * 4;
+            const sway = Math.sin(phase * 0.85) * 6.5 - dir * 4.5;
+            const baseY = PAD_TOP + (w / Math.max(1, wispCount - 1)) * ch * 0.66 + 6;
             const baseX =
               PAD_X + clampedFront + jagOffset(w / wispCount, elapsed, jagAmp) - dir * (w % 2) * 3;
 
             const wGrad = ctx.createLinearGradient(
               baseX,
-              baseY + 14,
+              baseY + 12,
               baseX + sway,
               baseY - wHeight,
             );
-            wGrad.addColorStop(0, `rgba(255, 250, 232, ${(0.82 * seamIntensity).toFixed(3)})`);
-            wGrad.addColorStop(0.38, `rgba(235, 196, 122, ${(0.64 * seamIntensity).toFixed(3)})`);
-            wGrad.addColorStop(0.75, `rgba(176, 134, 72, ${(0.28 * seamIntensity).toFixed(3)})`);
+            wGrad.addColorStop(0, `rgba(255, 250, 232, ${(0.82 * seamIntensity).toFixed(2)})`);
+            wGrad.addColorStop(0.4, `rgba(235, 196, 122, ${(0.62 * seamIntensity).toFixed(2)})`);
+            wGrad.addColorStop(0.76, `rgba(176, 134, 72, ${(0.25 * seamIntensity).toFixed(2)})`);
             wGrad.addColorStop(1, "rgba(168, 139, 101, 0)");
 
             ctx.fillStyle = wGrad;
             ctx.beginPath();
             ctx.moveTo(baseX - wWidth * 0.5, baseY + 12);
             ctx.quadraticCurveTo(
-              baseX - wWidth * 0.65 + sway * 0.4,
+              baseX - wWidth * 0.62 + sway * 0.4,
               baseY - wHeight * 0.45,
               baseX + sway,
               baseY - wHeight,
             );
             ctx.quadraticCurveTo(
-              baseX + wWidth * 0.65 + sway * 0.4,
+              baseX + wWidth * 0.62 + sway * 0.4,
               baseY - wHeight * 0.42,
               baseX + wWidth * 0.5,
               baseY + 12,
@@ -518,8 +527,8 @@ export function GoldenFuseLoader({
             ctx.fill();
           }
 
-          // Razor-sharp incandescent champagne-gold edge line tracing the jagged seam
-          const seamSteps = 18;
+          // Incandescent champagne-gold jagged seam line
+          const seamSteps = 14;
           ctx.beginPath();
           for (let i = 0; i <= seamSteps; i++) {
             const ny = i / seamSteps;
@@ -530,11 +539,11 @@ export function GoldenFuseLoader({
           }
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          ctx.strokeStyle = `rgba(222, 180, 104, ${(0.72 * seamIntensity).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(222, 180, 104, ${(0.72 * seamIntensity).toFixed(2)})`;
           ctx.lineWidth = 7.5;
           ctx.stroke();
 
-          ctx.strokeStyle = `rgba(255, 248, 224, ${(0.96 * seamIntensity).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(255, 248, 224, ${(0.96 * seamIntensity).toFixed(2)})`;
           ctx.lineWidth = 2.4;
           ctx.stroke();
 
@@ -542,7 +551,7 @@ export function GoldenFuseLoader({
         }
       }
 
-      // LAYER D: Crumbling Dark-Bronze & Shimmering Gold-Leaf Flakes
+      // LAYER D: Crumbling Bronze & Gold-Leaf Flakes
       for (let i = flakes.length - 1; i >= 0; i--) {
         const f = flakes[i];
         if (!f) continue;
@@ -553,8 +562,8 @@ export function GoldenFuseLoader({
         }
         const t = f.life / f.maxLife;
         f.vx *= 1 - dt * 1.1;
-        f.vy += 12 * dt; // subtle gravity + flutter
-        f.x += f.vx * dt + Math.sin(f.life * 8 + f.rot) * 8 * dt;
+        f.vy += 12 * dt;
+        f.x += f.vx * dt + Math.sin(f.life * 7.5 + f.rot) * 7 * dt;
         f.y += f.vy * dt;
         f.rot += f.vrot * dt;
 
@@ -575,17 +584,17 @@ export function GoldenFuseLoader({
         ctx.closePath();
 
         if (f.isGold) {
-          ctx.fillStyle = `rgba(${Math.round(212 + glint * 40)}, ${Math.round(176 + glint * 55)}, ${Math.round(112 + glint * 68)}, ${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${Math.round(212 + glint * 40)}, ${Math.round(176 + glint * 55)}, ${Math.round(112 + glint * 68)}, ${alpha.toFixed(2)})`;
         } else {
           ctx.fillStyle = isLight
-            ? `rgba(46, 39, 31, ${alpha.toFixed(3)})`
-            : `rgba(74, 62, 48, ${alpha.toFixed(3)})`;
+            ? `rgba(46, 39, 31, ${alpha.toFixed(2)})`
+            : `rgba(74, 62, 48, ${alpha.toFixed(2)})`;
         }
         ctx.fill();
         ctx.restore();
       }
 
-      // LAYER E: Rising Molten Gold Ember Particles & Shimmering Dust
+      // LAYER E: Rising Molten Gold Ember Particles (fast sprite drawImage blits)
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (let i = embers.length - 1; i >= 0; i--) {
@@ -599,53 +608,40 @@ export function GoldenFuseLoader({
         const t = e.life / e.maxLife;
         const prevX = e.x;
         const prevY = e.y;
-        e.vx += Math.sin(e.life * 7.5 + e.phase) * 34 * dt;
+        e.vx += Math.sin(e.life * 7 + e.phase) * 30 * dt;
         e.vx *= 1 - dt * 0.75;
         e.vy *= 1 - dt * 0.35;
         e.x += e.vx * dt;
         e.y += e.vy * dt;
 
-        const flicker = 0.65 + 0.35 * Math.sin(e.life * 24 + e.phase);
+        const flicker = 0.65 + 0.35 * Math.sin(e.life * 22 + e.phase);
         const alpha = (1 - t) * flicker;
-        const rad = e.size * (1 - t * 0.55);
+        const rad = e.size * (1 - t * 0.48);
 
-        // Delicate golden spark streak
-        ctx.strokeStyle = `rgba(244, 212, 148, ${(alpha * 0.55).toFixed(3)})`;
-        ctx.lineWidth = Math.max(0.7, rad * 0.7);
+        ctx.globalAlpha = alpha * 0.48;
+        ctx.strokeStyle = "#f4d494";
+        ctx.lineWidth = Math.max(0.7, rad * 0.35);
         ctx.beginPath();
         ctx.moveTo(prevX, prevY);
         ctx.lineTo(e.x, e.y);
         ctx.stroke();
 
-        // Glowing gold particle core
-        const eg = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, rad * 2.8);
-        if (e.bright) {
-          eg.addColorStop(0, `rgba(255, 252, 236, ${alpha.toFixed(3)})`);
-          eg.addColorStop(0.45, `rgba(238, 198, 122, ${(alpha * 0.78).toFixed(3)})`);
-          eg.addColorStop(1, "rgba(182, 138, 72, 0)");
-        } else {
-          eg.addColorStop(0, `rgba(246, 224, 174, ${(alpha * 0.92).toFixed(3)})`);
-          eg.addColorStop(0.5, `rgba(188, 146, 86, ${(alpha * 0.5).toFixed(3)})`);
-          eg.addColorStop(1, "rgba(168, 139, 101, 0)");
-        }
-        ctx.fillStyle = eg;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, rad * 2.8, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = alpha;
+        const sprite = e.bright ? brightSparkSprite : warmSparkSprite;
+        const d = rad * 4.4;
+        ctx.drawImage(sprite, e.x - d * 0.5, e.y - d * 0.5, d, d);
       }
       ctx.restore();
 
       ctx.restore();
 
-      // Trigger completion once the fuse & trailing dust finish dissolving the plaque
-      if (easedBurn >= 1.16 && !completedRef.current) {
+      if (easedBurn >= 1.15 && !completedRef.current) {
         completedRef.current = true;
         onFuseCompleteRef.current();
+        return;
       }
 
-      if (!completedRef.current || flakes.length > 0 || embers.length > 0) {
-        raf = requestAnimationFrame(tick);
-      }
+      raf = requestAnimationFrame(tick);
     };
 
     raf = requestAnimationFrame(tick);
@@ -654,7 +650,7 @@ export function GoldenFuseLoader({
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [loaded, isRtl, isLight]);
+  }, [loaded, sceneReady, isRtl, isLight]);
 
   const quoteLead =
     lang === "ar"
@@ -680,6 +676,7 @@ export function GoldenFuseLoader({
       className={[
         "mu-load",
         loaded ? "mu-loaded" : "",
+        burning ? "mu-load-burning" : "",
         sceneReady && !loaded ? "mu-load-can-skip" : "",
       ]
         .filter(Boolean)
@@ -689,7 +686,6 @@ export function GoldenFuseLoader({
       aria-hidden={loaded}
       onClick={onSkip}
     >
-      <div className="mu-load-aura" aria-hidden="true" />
       <div className="mu-load-inner">
         <div className="mu-load-emblem" aria-hidden="true">
           <span className="mu-load-halo" />
