@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
@@ -35,6 +34,7 @@ import type { BrandWallIdentity } from "@/lib/studio/textures";
 
 import { AdminPanel, type AdminTab } from "./AdminPanel";
 import { ContactForm } from "./ContactForm";
+import { GoldenFuseLoader } from "./GoldenFuseLoader";
 import { SocialIcon } from "./SocialIcons";
 import { TaMonogram } from "./TaMonogram";
 
@@ -438,11 +438,10 @@ export function Museum() {
   const [fallback, setFallback] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  const [fuseDone, setFuseDone] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [adminTab, setAdminTab] = useState<AdminTab>("identity");
   const [zenMode, setZenMode] = useState(false);
-  const mountTimeRef = useRef<number>(typeof performance !== "undefined" ? performance.now() : 0);
-  const readyTimerRef = useRef<number>(0);
 
   const t = useMemo(() => getStudioStrings(lang), [lang]);
   const portfolio = useMemo(() => localizePortfolioData(rawPortfolio, lang), [rawPortfolio, lang]);
@@ -539,16 +538,24 @@ export function Museum() {
   }, [exhibits, hydrated, portfolio.halls, portfolio.identity]);
 
   useEffect(() => {
-    const safetyTimer = window.setTimeout(() => setLoaded(true), 7500);
+    const safetyTimer = window.setTimeout(() => setLoaded(true), 8500);
     return () => {
       window.clearTimeout(safetyTimer);
-      window.clearTimeout(readyTimerRef.current);
     };
+  }, []);
+
+  useEffect(() => {
+    if (sceneReady && fuseDone && !loaded) {
+      setLoaded(true);
+    }
+  }, [sceneReady, fuseDone, loaded]);
+
+  const handleFuseComplete = useCallback(() => {
+    setFuseDone(true);
   }, []);
 
   const dismissLoader = useCallback(() => {
     if (!sceneReady || loaded) return;
-    window.clearTimeout(readyTimerRef.current);
     setLoaded(true);
   }, [sceneReady, loaded]);
 
@@ -852,17 +859,6 @@ export function Museum() {
         },
         onReady: () => {
           setSceneReady(true);
-          const prefersReduced =
-            typeof window !== "undefined" &&
-            window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-          const elapsed = performance.now() - mountTimeRef.current;
-          const minShowcaseMs = prefersReduced ? 350 : 3200;
-          const waitMs = Math.max(0, minShowcaseMs - elapsed);
-          if (waitMs <= 16) {
-            setLoaded(true);
-          } else {
-            readyTimerRef.current = window.setTimeout(() => setLoaded(true), waitMs);
-          }
         },
         onBrandAction: () => {
           apiRef.current?.goTo(0);
@@ -2022,146 +2018,21 @@ export function Museum() {
     );
   }
 
-  const quoteLeadWords =
-    lang === "ar"
-      ? [
-          "بعض",
-          "المواقع",
-          "لا",
-          "تدخلها",
-          "لتتصفّحها،",
-          "بل",
-          "لتعيش",
-          "تجربة",
-          "من",
-          "الدهشة",
-          "والانبهار...",
-        ]
-      : [
-          "Some",
-          "websites",
-          "aren’t",
-          "meant",
-          "to",
-          "be",
-          "browsed,",
-          "but",
-          "lived",
-          "in",
-          "pure",
-          "wonder...",
-        ];
-
-  const quoteClimaxWords =
-    lang === "ar"
-      ? ["حيث", "يتحوّل", "الكود", "إلى", "فن،", "والتصميم", "إلى", "تجربة", "لا", "تُنسى."]
-      : [
-          "Where",
-          "code",
-          "turns",
-          "into",
-          "art,",
-          "and",
-          "design",
-          "into",
-          "an",
-          "unforgettable",
-          "experience.",
-        ];
-
-  const leadAccentStart = quoteLeadWords.length - 2;
-
-  const loadingStatusLabel =
-    lang === "ar"
-      ? sceneReady
-        ? "القاعة جاهزة — اضغط في أي مكان للدخول"
-        : "جارٍ تجهيز القاعة ثلاثية الأبعاد والإضاءة المعمارية..."
-      : sceneReady
-        ? "Studio ready — click anywhere to enter"
-        : "Preparing the 3D architectural studio and lighting...";
-
   return (
     <section className="mu-room" dir={t.dir}>
       <div ref={stageRef} className="mu-stage">
         <canvas ref={canvasRef} aria-hidden="true" className="mu-canvas" />
-        <div
-          className={[
-            "mu-load",
-            loaded ? "mu-loaded" : "",
-            sceneReady && !loaded ? "mu-load-can-skip" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          role="status"
-          aria-live="polite"
-          aria-hidden={loaded}
-          onClick={dismissLoader}
-        >
-          <div className="mu-load-aura" aria-hidden="true" />
-          <div className="mu-load-inner">
-            <div className="mu-load-emblem" aria-hidden="true">
-              <span className="mu-load-halo" />
-              <span className="mu-load-ring mu-load-ring-outer" />
-              <span className="mu-load-ring mu-load-ring-inner" />
-              <span className="mu-load-mark">
-                <TaMonogram />
-              </span>
-            </div>
-            <div className="mu-load-copy">
-              <p className="mu-load-brand" dir="ltr">
-                {portfolio.identity.name}
-              </p>
-              <p className="mu-load-sub">{t.brandSubtitle}</p>
-            </div>
-
-            <div className="mu-load-divider" aria-hidden="true">
-              <span className="mu-load-divider-line" />
-              <span className="mu-load-divider-gem" />
-              <span className="mu-load-divider-line" />
-            </div>
-
-            <blockquote className="mu-load-quote">
-              <p className="mu-load-quote-lead">
-                {quoteLeadWords.map((word, idx) => (
-                  <span
-                    key={`lead-${lang}-${idx}`}
-                    className={
-                      idx >= leadAccentStart ? "mu-load-word mu-load-word-accent" : "mu-load-word"
-                    }
-                    style={{ "--d": `${(0.18 + idx * 0.068).toFixed(3)}s` } as CSSProperties}
-                  >
-                    {word}
-                  </span>
-                ))}
-              </p>
-              <p className="mu-load-quote-climax">
-                {quoteClimaxWords.map((word, idx) => (
-                  <span
-                    key={`climax-${lang}-${idx}`}
-                    className="mu-load-word mu-load-word-gold"
-                    style={{ "--d": `${(1.04 + idx * 0.072).toFixed(3)}s` } as CSSProperties}
-                  >
-                    {word}
-                  </span>
-                ))}
-                <span
-                  className="mu-load-spark"
-                  style={{ "--d": "1.82s" } as CSSProperties}
-                  aria-hidden="true"
-                >
-                  ✨
-                </span>
-              </p>
-            </blockquote>
-
-            <div className="mu-load-bar" aria-hidden="true">
-              <i className={sceneReady ? "mu-load-bar-done" : ""} />
-            </div>
-            <p className={sceneReady ? "mu-load-status mu-load-status-ready" : "mu-load-status"}>
-              {loadingStatusLabel}
-            </p>
-          </div>
-        </div>
+        <GoldenFuseLoader
+          lang={lang}
+          theme={theme}
+          brandName={portfolio.identity.name}
+          brandSubtitle={t.brandSubtitle}
+          monogram={<TaMonogram />}
+          loaded={loaded}
+          sceneReady={sceneReady}
+          onFuseComplete={handleFuseComplete}
+          onSkip={dismissLoader}
+        />
         {!zenMode && header}
         {sideDirectory}
 

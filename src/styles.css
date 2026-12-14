@@ -778,193 +778,121 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   color: var(--copper);
 }
 
-/* Expanding architectural bronze hairline divider */
-.mu-load-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: min(240px, 64vw);
-  margin: 2px 0;
+/* Golden Fuse Plaque + 2D Particle Dissolve Stage */
+.mu-fuse-stage {
+  position: relative;
+  width: min(620px, 90vw);
+  margin: 6px 0 4px;
 }
 
-.mu-load-divider-line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(212, 182, 132, 0.55) 50%,
-    rgba(168, 139, 101, 0.85) 100%
-  );
-  transform-origin: center;
-  animation: mu-rule-draw 0.85s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.mu-load-divider-line:last-child {
-  background: linear-gradient(
-    90deg,
-    rgba(168, 139, 101, 0.85) 0%,
-    rgba(212, 182, 132, 0.55) 50%,
-    transparent 100%
-  );
-}
-
-.mu-load-divider-gem {
-  width: 5px;
-  height: 5px;
-  transform: rotate(45deg);
-  background: #d8be94;
-  box-shadow: 0 0 10px rgba(216, 190, 148, 0.75);
-  animation: mu-gem-bloom 0.65s 0.14s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.light-mode .mu-load-divider-gem {
-  background: #8a683e;
-  box-shadow: 0 0 8px rgba(138, 104, 62, 0.35);
-}
-
-/* Poetic Architectural Quote — Word-by-word Calligraphy Blur-Rise */
-.mu-load-quote {
-  margin: 4px 0 6px;
-  padding: 0;
+.mu-fuse-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 22px 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 182, 132, 0.24);
+  background:
+    radial-gradient(circle at 82% 16%, rgba(212, 182, 132, 0.14) 0%, transparent 56%),
+    linear-gradient(135deg, #212224 0%, #17181a 56%, #241f19 100%);
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 242, 214, 0.12);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  max-width: 600px;
+  gap: 8px;
+  text-align: center;
+  will-change: clip-path, opacity;
 }
 
-.mu-load-quote-lead,
-.mu-load-quote-climax {
+.light-mode .mu-fuse-card {
+  border-color: rgba(168, 139, 101, 0.34);
+  background:
+    radial-gradient(circle at 82% 16%, rgba(212, 182, 132, 0.18) 0%, transparent 56%),
+    linear-gradient(135deg, #262320 0%, #1b1917 58%, #2a241d 100%);
+  box-shadow:
+    0 22px 48px rgba(48, 36, 22, 0.22),
+    inset 0 1px 0 rgba(255, 240, 210, 0.14);
+}
+
+.mu-fuse-lead {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  column-gap: 0.34em;
-  row-gap: 0.18em;
+  font-size: clamp(15.5px, 2.15vw, 19.5px);
+  line-height: 1.72;
+  font-weight: 500;
+  color: rgba(238, 232, 222, 0.94);
   text-wrap: balance;
 }
 
-.mu-load-quote-lead {
-  font-size: clamp(17px, 2.35vw, 22px);
-  line-height: 1.72;
-  font-weight: 500;
-  color: rgba(232, 227, 219, 0.9);
-  letter-spacing: 0.005em;
-}
-
-.light-mode .mu-load-quote-lead {
-  color: rgba(39, 31, 23, 0.86);
-}
-
-.mu-load-quote-climax {
-  font-size: clamp(19px, 2.8vw, 26px);
+.mu-fuse-climax {
+  margin: 0;
+  font-size: clamp(17px, 2.45vw, 22px);
   line-height: 1.72;
   font-weight: 700;
-  letter-spacing: 0.005em;
+  text-wrap: balance;
 }
 
-[dir="rtl"] .mu-load-quote-lead,
-[dir="rtl"] .mu-load-quote-climax {
-  letter-spacing: 0;
-}
-
-.mu-load-word {
-  display: inline-block;
-  will-change: transform, opacity, filter;
-  animation: mu-word-reveal 0.78s var(--d, 0s) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.mu-load-word-accent {
-  color: #f3e4c9;
-  text-shadow: 0 0 22px rgba(212, 182, 132, 0.32);
-}
-
-.light-mode .mu-load-word-accent {
-  color: #6e4e2a;
-  text-shadow: 0 0 18px rgba(168, 139, 101, 0.2);
-}
-
-.mu-load-word-gold {
-  color: #e6cca0;
+.mu-fuse-climax > span:first-child {
+  color: #e8cfa4;
   background-image: linear-gradient(
     110deg,
-    #c6a473 0%,
-    #f6e7c8 26%,
-    #fff7e6 48%,
-    #d4b17b 72%,
-    #c6a473 100%
+    #c8a675 0%,
+    #f7e8ca 28%,
+    #fff7e8 50%,
+    #d6b27b 74%,
+    #c8a675 100%
   );
-  background-size: 240% 100%;
+  background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 14px rgba(212, 182, 132, 0.22));
-  animation:
-    mu-word-reveal 0.84s var(--d, 0s) cubic-bezier(0.16, 1, 0.3, 1) both,
-    mu-gold-shimmer 4.2s 1.3s ease-in-out infinite;
+  animation: mu-gold-shimmer 4s ease-in-out infinite;
 }
 
-.light-mode .mu-load-word-gold {
-  color: #5b3f1e;
-  background-image: linear-gradient(
-    110deg,
-    #5a3f1f 0%,
-    #9f7842 32%,
-    #c4995d 50%,
-    #705028 74%,
-    #5a3f1f 100%
-  );
-  filter: drop-shadow(0 2px 10px rgba(138, 104, 62, 0.16));
-}
-
-.mu-load-spark {
+.mu-fuse-spark {
   display: inline-block;
   font-size: 0.92em;
   line-height: 1;
-  transform-origin: center;
-  filter: drop-shadow(0 0 12px rgba(246, 226, 178, 0.72));
-  animation:
-    mu-spark-pop 0.72s var(--d, 1.8s) cubic-bezier(0.22, 1, 0.36, 1) both,
-    mu-spark-glint 2.6s 2.45s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(246, 226, 178, 0.72));
+  animation: mu-spark-glint 2.4s ease-in-out infinite;
+}
+
+/* Exact alignment with PAD_X=110 and PAD_TOP=128 inside GoldenFuseLoader.tsx */
+.mu-fuse-canvas {
+  position: absolute;
+  left: -110px;
+  top: -128px;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .mu-load-bar {
   position: relative;
   width: 196px;
   height: 2px;
-  margin-top: 4px;
+  margin-top: 6px;
   border-radius: 999px;
   background: rgba(197, 187, 170, 0.16);
   overflow: hidden;
 }
 
 .light-mode .mu-load-bar {
-  background: rgba(112, 93, 70, 0.18);
+  background: rgba(112, 93, 70, 0.2);
 }
 
-.mu-load-bar i {
+.mu-load-bar-fill {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgba(168, 139, 101, 0.2) 0%,
-    #e5cca0 50%,
-    rgba(168, 139, 101, 0.2) 100%
-  );
+  background: linear-gradient(90deg, #9f8159 0%, #f5e2bc 55%, #d6b27b 100%);
+  transform: scaleX(0.06);
   transform-origin: left;
-  animation: mu-loadbar 1.75s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  will-change: transform;
 }
 
-.mu-load-bar i.mu-load-bar-done {
-  animation: none;
-  transform: scaleX(1);
-  background: linear-gradient(90deg, #9f8159 0%, #f1ddb7 50%, #9f8159 100%);
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+[dir="rtl"] .mu-load-bar-fill {
+  transform-origin: right;
 }
 
 .mu-load-status {
@@ -988,17 +916,19 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   }
 
   .mu-load-emblem {
-    width: 82px;
-    height: 82px;
+    width: 80px;
+    height: 80px;
   }
 
   .mu-load-mark {
-    width: 31px;
-    height: 31px;
+    width: 30px;
+    height: 30px;
   }
 
-  .mu-load-quote {
-    gap: 10px;
+  .mu-fuse-card {
+    padding: 18px 18px;
+    border-radius: 12px;
+    gap: 6px;
   }
 }
 
@@ -1025,45 +955,6 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   }
 }
 
-@keyframes mu-rule-draw {
-  from {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
-
-@keyframes mu-gem-bloom {
-  from {
-    opacity: 0;
-    transform: rotate(45deg) scale(0);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(45deg) scale(1);
-  }
-}
-
-@keyframes mu-word-reveal {
-  0% {
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-    filter: blur(7px);
-  }
-  65% {
-    opacity: 1;
-    filter: blur(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
-  }
-}
-
 @keyframes mu-gold-shimmer {
   0% {
     background-position: 110% 50%;
@@ -1073,24 +964,6 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   }
   100% {
     background-position: 110% 50%;
-  }
-}
-
-@keyframes mu-spark-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.25) rotate(-32deg) translateY(8px);
-    filter: blur(4px) drop-shadow(0 0 0 rgba(246, 226, 178, 0));
-  }
-  65% {
-    opacity: 1;
-    transform: scale(1.22) rotate(8deg) translateY(-2px);
-    filter: blur(0) drop-shadow(0 0 18px rgba(246, 226, 178, 0.92));
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg) translateY(0);
-    filter: blur(0) drop-shadow(0 0 12px rgba(246, 226, 178, 0.72));
   }
 }
 
@@ -1151,24 +1024,6 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   }
 }
 
-@keyframes mu-loadbar {
-  0% {
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  50% {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-  51% {
-    transform-origin: right;
-  }
-  100% {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-}
-
 @keyframes mu-loadout {
   to {
     opacity: 0;
@@ -1183,12 +1038,8 @@ html[data-device-tier="lite"] .light-mode .mu-glass-drawer {
   .mu-load-ring-inner,
   .mu-load-halo,
   .mu-load-mark,
-  .mu-load-divider-line,
-  .mu-load-divider-gem,
-  .mu-load-word,
-  .mu-load-word-gold,
-  .mu-load-spark,
-  .mu-load-bar i {
+  .mu-fuse-climax > span:first-child,
+  .mu-fuse-spark {
     animation: none;
   }
 }
